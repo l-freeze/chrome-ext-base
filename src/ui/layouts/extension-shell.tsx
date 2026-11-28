@@ -1,4 +1,4 @@
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { useI18n } from "../i18n";
 
 export function ExtensionShell(props: { children: JSX.Element }) {

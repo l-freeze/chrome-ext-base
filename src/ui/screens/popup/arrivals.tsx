@@ -1,6 +1,6 @@
 // Sample section: coffees added to the SampleAPIs list since the user last looked. The worker checks on
 // a schedule and counts them on the toolbar badge; opening the section shows them and marks them as seen.
-import { createSignal, For, onCleanup, Show } from "solid-js";
+import { createSignal, For, onSettled, Show } from "solid-js";
 import type { ArrivalsActions } from "../../../features/arrivals/ports";
 import type { ArrivalsView } from "../../../features/arrivals/arrival";
 import { useI18n } from "../../i18n";
@@ -11,13 +11,15 @@ export function ArrivalsSection(props: { arrivals: ArrivalsActions }) {
   const { t, language } = useI18n();
   const time = new Intl.DateTimeFormat(language, { dateStyle: "short", timeStyle: "short" });
   let disposed = false;
-  onCleanup(() => { disposed = true; });
   const [count, setCount] = createSignal(0);
   const [shown, setShown] = createSignal<ArrivalsView>();
   const [busy, setBusy] = createSignal(false);
   const [status, setStatus] = createSignal<MessageKey>();
 
-  void props.arrivals.loadArrivals(undefined).then((view) => { if (!disposed) setCount(view.fresh.length); }, () => {});
+  onSettled(() => {
+    void props.arrivals.loadArrivals(undefined).then((view) => { if (!disposed) setCount(view.fresh.length); }, () => {});
+    return () => { disposed = true; };
+  });
 
   // Entries already on screen stay listed after a later review in the same session.
   const show = (view: ArrivalsView) => {

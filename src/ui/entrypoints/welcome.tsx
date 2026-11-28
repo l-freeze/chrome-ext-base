@@ -1,5 +1,5 @@
 import "../styles/welcome.css";
-import { render } from "solid-js/web";
+import { render } from "@solidjs/web";
 import { createEnvironment } from "../../composition/environment";
 import { createWelcomeScreen } from "../../composition/welcome";
 import { loadTranslator } from "../../composition/i18n";

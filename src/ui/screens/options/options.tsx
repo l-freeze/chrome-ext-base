@@ -1,4 +1,4 @@
-import { createSignal, onCleanup } from "solid-js";
+import { createSignal, onSettled } from "solid-js";
 import type { Settings } from "../../../features/settings/settings";
 import type { SettingsActions, SettingsChanges } from "../../../features/settings/ports";
 import { applyTheme, connectSettings } from "../../settings";
@@ -31,20 +31,22 @@ export function Options(props: { actions: SettingsActions; changes: SettingsChan
     applyTheme(value);
   }
 
-  onCleanup(connectSettings(props.actions, props.changes, (value, changed) => {
-    applyTheme(value);
-    if (changed && (dirty() || busy()) && ready()) {
-      if (dirty()) setStatus("optionsRemoteDraftKept");
-      return;
-    }
-    render(value);
-    setBusy(false);
-    setStatus(changed ? "optionsRemoteApplied" : "optionsLoaded");
-  }, () => {
-    setBusy(false);
-    setStatus("optionsUnreadable");
-  }));
-  onCleanup(() => { disposed = true; });
+  onSettled(() => {
+    const stop = connectSettings(props.actions, props.changes, (value, changed) => {
+      applyTheme(value);
+      if (changed && (dirty() || busy()) && ready()) {
+        if (dirty()) setStatus("optionsRemoteDraftKept");
+        return;
+      }
+      render(value);
+      setBusy(false);
+      setStatus(changed ? "optionsRemoteApplied" : "optionsLoaded");
+    }, () => {
+      setBusy(false);
+      setStatus("optionsUnreadable");
+    });
+    return () => { disposed = true; stop(); };
+  });
 
   async function perform(operation: () => Promise<Settings>, message: MessageKey, failure: (error: unknown) => MessageKey = () => "optionsSaveFailed") {
     if (busy()) return;
@@ -91,7 +93,7 @@ export function Options(props: { actions: SettingsActions; changes: SettingsChan
       <div class="options-heading"><p class="eyebrow">{t("optionsEyebrow")}</p><h2>{t("optionsHeading")}</h2><p>{t("optionsIntro")}</p></div>
       <div class="options-grid">
         <section class="card bg-base-100 settings-card" aria-labelledby="settings-title">
-          <form class="card-body" aria-busy={busy()}
+          <form class="card-body" aria-busy={busy() ? "true" : "false"}
             onInput={() => { setDirty(true); setStatus("unsavedChanges"); }}
             onSubmit={(event) => {
               event.preventDefault();

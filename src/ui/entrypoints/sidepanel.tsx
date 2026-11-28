@@ -1,5 +1,5 @@
 import "../styles/sidepanel.css";
-import { render } from "solid-js/web";
+import { render } from "@solidjs/web";
 import { createSidepanelApplication } from "../../composition/sidepanel";
 import { loadTranslator } from "../../composition/i18n";
 import { I18nProvider, prepareDocument } from "../i18n";

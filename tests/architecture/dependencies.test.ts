@@ -16,7 +16,7 @@ const sources = files(src).map((path) => ({ path: relative(src, path).split(sep)
 // Comments may mention any module or API; only code counts.
 const code = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
 
-// Imports as paths relative to src ("features/notes/ports"), or the package name ("solid-js/web").
+// Imports as paths relative to src ("features/notes/ports"), or the package name ("@solidjs/web").
 function imports(file: { path: string; code: string }): string[] {
   const specifiers = [...code(file.code).matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)["']([^"']+)["']/g)].map((match) => match[1]!);
   return specifiers.map((specifier) => specifier.startsWith(".")
@@ -108,7 +108,7 @@ const rules: Rule[] = [
     source: "docs/ui.md、AGENTS.md（Keep Solid inside src/ui）",
     hint: "features・composition・infrastructure はフレームワークに依存しない関数のままにし、画面の部品を src/ui に置きます。",
     applies: (path) => !under(path, "ui"),
-    forbidden: (target) => target === "solid-js" || target.startsWith("solid-js/"),
+    forbidden: (target) => target === "solid-js" || target.startsWith("solid-js/") || target.startsWith("@solidjs/"),
   },
 ];
 

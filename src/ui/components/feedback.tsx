@@ -11,7 +11,7 @@ const variants: Record<FeedbackState, string> = {
 
 export function Feedback(props: { message: string; state: FeedbackState }) {
   return (
-    <div class={`alert alert-soft feedback ${variants[props.state]}`} role="status" aria-live="polite"
+    <div class={["alert alert-soft feedback", variants[props.state]]} role="status" aria-live="polite"
       aria-atomic="true" data-state={props.state}>
       <span class={props.state === "loading" ? "loading loading-spinner loading-xs" : "feedback-dot loading-xs"}
         aria-hidden="true" data-feedback-indicator />

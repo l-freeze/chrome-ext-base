@@ -1,5 +1,5 @@
 // Sample section: capture the active tab's title, URL, and selection, with its own selection preference.
-import { createSignal, onCleanup, Show } from "solid-js";
+import { createSignal, onSettled, Show } from "solid-js";
 import type { PageActions } from "../../../features/page/ports";
 import type { PageInfo } from "../../../features/page/page";
 import { PageCaptureError } from "../../../features/page/page";
@@ -16,11 +16,13 @@ export function PageSection(props: { page: PageActions; preview: boolean }) {
   const [capturing, setCapturing] = createSignal(false);
   const [captured, setCaptured] = createSignal<PageInfo>();
   const [status, setStatus] = createSignal<MessageKey>(props.preview ? "previewSampleIntro" : "popupPageIntro");
-  onCleanup(() => { disposed = true; });
 
-  void props.page.loadPreferences(undefined).then((value) => {
-    if (!disposed) setIncludeSelection(value.includeSelection);
-  }, () => { if (!disposed) setStatus("capturePreferencesFailed"); });
+  onSettled(() => {
+    void props.page.loadPreferences(undefined).then((value) => {
+      if (!disposed) setIncludeSelection(value.includeSelection);
+    }, () => { if (!disposed) setStatus("capturePreferencesFailed"); });
+    return () => { disposed = true; };
+  });
 
   function toggle(value: boolean) {
     const previous = includeSelection();
@@ -63,7 +65,7 @@ export function PageSection(props: { page: PageActions; preview: boolean }) {
           {t("captureIncludeSelection")}
         </label>
         <button id="capture-page" class="btn btn-outline btn-primary btn-sm" type="button" aria-describedby="page-status"
-          disabled={includeSelection() === undefined || capturing()} aria-busy={capturing()} onClick={capture}>{t("captureButton")}</button>
+          disabled={includeSelection() === undefined || capturing()} aria-busy={capturing() ? "true" : "false"} onClick={capture}>{t("captureButton")}</button>
         <p id="page-status" class="page-help" role="status" aria-live="polite">{t(status())}</p>
         <Show when={captured()}>{(info) => (
           <div class="page-result">
