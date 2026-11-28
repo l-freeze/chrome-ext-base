@@ -68,10 +68,23 @@ controller の具体型や UseCase・gateway は参照しません。
 
 ## SolidJS の使い方
 
-画面・レイアウト・部品は SolidJS のコンポーネントです。entrypoint が composition の結果を
-props で画面へ渡し、`render()` の返す破棄関数を `pagehide` で呼びます。
+画面・レイアウト・部品は SolidJS 2.0 のコンポーネントです。entrypoint が composition の結果を
+props で画面へ渡し、`@solidjs/web` の `render()` が返す破棄関数を `pagehide` で呼びます。
 表示状態は `createSignal` で持ち、ボタンの disabled や表示の切り替えは signal から導きます。
-購読は `onCleanup` で解除し、非同期処理の結果は破棄後や古い要求なら反映しません。
+購読や初回の読み込みは `onSettled` の中で始め、解除する関数を返します。
+非同期処理の結果は破棄後や古い要求なら反映しません。
+
+Solid 2.0 で 1.x と書き方が変わる点です。
+
+- import は `solid-js`（signal・制御フロー・context）と `@solidjs/web`（`render`・`JSX` 型）に分かれます。
+  tsconfig の `jsxImportSource` も `@solidjs/web` です。
+- setter で書いた値は次の flush まで読み返せません。同じ処理の中で書いた直後の値が必要なら、書いた値そのものを使います。
+- コンポーネント本体や memo の中で signal に書き込まず、イベントハンドラー・`onSettled`・非同期処理の続きで書きます。
+- 非同期に読む値は `createMemo` に Promise を返させ、`<Loading>` で待ち、失敗は `<Errored>` で表示します（`welcome.tsx`）。
+- context は `<Context value={...}>` がそのまま provider です。provider がないと `useContext` が例外を投げます。
+- HTML の属性名は小文字で書きます（`maxlength`、`tabindex`）。真偽値は属性の有無になるため、
+  `aria-busy` などの `"true"`/`"false"` を取る属性は文字列で渡します。
+- 状態で変わるクラスは `class` の配列・オブジェクト形式で書きます（`classList` はありません）。
 
 Solid は `src/ui` の中だけで使います。features・composition・infrastructure は Solid を import しません。
 `settings.ts` のテーマ適用と設定通知の接続も、フレームワークに依存しない関数のままです。

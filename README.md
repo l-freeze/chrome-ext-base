@@ -1,7 +1,7 @@
 # Chrome Extension Base
 
 UI を SolidJS で構成する Manifest V3 の Chrome 拡張スターターです。
-TypeScript + Vite + Vitest、SolidJS 1.9 と daisyUI 5 + Tailwind CSS 4 で構成しています。
+TypeScript + Vite + Vitest、SolidJS 2.0 と daisyUI 5 + Tailwind CSS 4 で構成しています。
 メモの保存、[SampleAPIs](https://api.sampleapis.com/) の REST 取得、設定の保存・リセット、
 現在のページ情報の取得、ストレージ変更への UI の追従を含みます。
 service worker へのメッセージ通信、右クリックメニュー、キーボードショートカット、アラーム（定期実行）、ツールバーのバッジ、

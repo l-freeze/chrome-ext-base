@@ -321,7 +321,7 @@ export function LaterSection(props: { later: LaterActions; changes: LaterChanges
   const { t } = useI18n();
   const [items, setItems] = createSignal<LaterItem[]>([]);
   const [failed, setFailed] = createSignal(false);
-  onCleanup(connectLive(() => props.later.listItems(undefined), (value, error) => props.changes.subscribe(value, error),
+  onSettled(() => connectLive(() => props.later.listItems(undefined), (value, error) => props.changes.subscribe(value, error),
     (value) => { setItems(value); setFailed(false); }, () => setFailed(true)));
 
   return (
