@@ -2,7 +2,7 @@
 import { build, defineConfig } from "vite";
 import type { Plugin, Rolldown } from "vite";
 import tailwindcss from "@tailwindcss/vite";
-import solid from "vite-plugin-solid";
+import solid from "@solidjs/vite-plugin";
 import { cpSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 
@@ -31,7 +31,7 @@ function paletteDir(): string {
 
 // Modules that need a DOM document or a page of their own. The worker has no DOM, and content scripts run
 // inside web pages, so neither may reach them. Service workers also cannot use dynamic import.
-const UI_MODULE = /[\\/]src[\\/]ui[\\/]|[\\/]solid-js[\\/]/;
+const UI_MODULE = /[\\/]src[\\/]ui[\\/]|[\\/]solid-js[\\/]|[\\/]@solidjs[\\/]/;
 
 function boundaryProblems(bundle: Rolldown.OutputBundle, entry: string): string[] {
   const problems: string[] = [];
@@ -131,7 +131,7 @@ export default defineConfig(({ mode }) => {
         writeFileSync(resolve(resolvedOutDir, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
       },
     }],
-    // The Solid plugin selects jsdom unless an environment is set; the base tests are DOM-independent.
+    // The base tests are DOM-independent.
     test: { environment: "node" },
     build: {
       outDir,

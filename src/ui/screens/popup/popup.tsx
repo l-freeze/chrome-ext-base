@@ -1,5 +1,5 @@
-import { children, createSignal, onCleanup, Show } from "solid-js";
-import type { JSX } from "solid-js";
+import { children, createSignal, onSettled, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { SettingsActions, SettingsChanges } from "../../../features/settings/ports";
 import type { Theme } from "../../../features/settings/settings";
 import { applyTheme, connectSettings } from "../../settings";
@@ -22,7 +22,7 @@ export function Popup(props: { app: PopupApplication; children?: JSX.Element }) 
   const [theme, setTheme] = createSignal<Theme>();
   const [settingsStatus, setSettingsStatus] = createSignal<MessageKey>("settingsLoading");
 
-  onCleanup(connectSettings(props.app.settings, props.app.settingsChanges, (value, changed) => {
+  onSettled(() => connectSettings(props.app.settings, props.app.settingsChanges, (value, changed) => {
     applyTheme(value);
     setTheme(value.theme);
     setSettingsStatus(changed ? "popupSettingsChanged" : "settingsAutoApply");

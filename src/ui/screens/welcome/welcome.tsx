@@ -1,5 +1,5 @@
 // Sample screen: opened by the worker on install. Lists the keys Chrome actually assigned.
-import { createResource, For, onCleanup, Show } from "solid-js";
+import { createMemo, Errored, For, Loading, onSettled, Show } from "solid-js";
 import type { SettingsActions, SettingsChanges } from "../../../features/settings/ports";
 import type { ShortcutGuide } from "../../../features/welcome/ports";
 import { applyTheme, connectSettings } from "../../settings";
@@ -18,8 +18,9 @@ const fallbackDescriptions: Record<string, MessageKey> = { _execute_action: "com
 
 export function Welcome(props: { app: WelcomeApplication; optionsHref: string }) {
   const { t } = useI18n();
-  onCleanup(connectSettings(props.app.settings, props.app.settingsChanges, (value) => applyTheme(value), () => {}));
-  const [shortcuts] = createResource(() => props.app.shortcuts.list());
+  onSettled(() => connectSettings(props.app.settings, props.app.settingsChanges, (value) => applyTheme(value), () => {}));
+  // An async memo: Loading waits for the list, and a failed read is shown by Errored.
+  const shortcuts = createMemo(() => props.app.shortcuts.list());
   const describe = (name: string, description: string) => description || (fallbackDescriptions[name] ? t(fallbackDescriptions[name]) : name);
 
   return (
@@ -34,16 +35,18 @@ export function Welcome(props: { app: WelcomeApplication; optionsHref: string })
         <div class="card-body">
           <h3 id="shortcuts-title">{t("welcomeShortcutsHeading")}</h3>
           <p class="welcome-help">{t("welcomeShortcutsHelp")}</p>
-          <Show when={!shortcuts.error} fallback={<p class="welcome-help" role="status">{t("welcomeShortcutsFailed")}</p>}>
-            <dl class="welcome-shortcuts" id="welcome-shortcuts">
-              <For each={shortcuts() ?? []}>{(shortcut) => (
-                <div data-command={shortcut.name}>
-                  <dt>{describe(shortcut.name, shortcut.description)}</dt>
-                  <dd>{shortcut.keys ? <kbd class="kbd kbd-sm">{shortcut.keys}</kbd> : <span class="welcome-unset">{t("welcomeShortcutUnset")}</span>}</dd>
-                </div>
-              )}</For>
-            </dl>
-          </Show>
+          <Errored fallback={<p class="welcome-help" role="status">{t("welcomeShortcutsFailed")}</p>}>
+            <Loading>
+              <dl class="welcome-shortcuts" id="welcome-shortcuts">
+                <For each={shortcuts()}>{(shortcut) => (
+                  <div data-command={shortcut.name}>
+                    <dt>{describe(shortcut.name, shortcut.description)}</dt>
+                    <dd>{shortcut.keys ? <kbd class="kbd kbd-sm">{shortcut.keys}</kbd> : <span class="welcome-unset">{t("welcomeShortcutUnset")}</span>}</dd>
+                  </div>
+                )}</For>
+              </dl>
+            </Loading>
+          </Errored>
           <Show when={props.app.preview}><p class="welcome-help">{t("welcomePreviewNote")}</p></Show>
           <div class="welcome-actions">
             <button type="button" class="btn btn-outline btn-sm" id="change-shortcuts" disabled={props.app.preview}

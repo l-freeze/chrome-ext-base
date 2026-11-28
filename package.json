@@ -31,6 +31,7 @@
     "samples:verify": "node scripts/samples.ts verify"
   },
   "devDependencies": {
+    "@solidjs/vite-plugin": "3.0.1",
     "@tailwindcss/vite": "4.3.4",
     "@types/chrome": "0.3.7",
     "@types/node": "26.6.6",
@@ -39,11 +40,11 @@
     "tailwindcss": "4.3.4",
     "typescript": "7.0.2",
     "vite": "8.3.5",
-    "vite-plugin-solid": "2.11.15",
     "vitest": "5.1.0"
   },
   "packageManager": "pnpm@12.16.1",
   "dependencies": {
-    "solid-js": "1.9.18"
+    "@solidjs/web": "2.0.4",
+    "solid-js": "2.0.4"
   }
 }

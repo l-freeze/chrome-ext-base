@@ -1,5 +1,5 @@
 import { createContext, useContext } from "solid-js";
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type en from "../../public/_locales/en/messages.json";
 import type { Translator } from "../infrastructure/i18n";
 
@@ -10,15 +10,13 @@ export type UiTranslator = Translator<MessageKey>;
 
 const I18nContext = createContext<UiTranslator>();
 
-// Entrypoints provide the translator; components read it with useI18n().
+// Entrypoints provide the translator; components read it with useI18n(), which throws without the provider.
 export function I18nProvider(props: { translator: UiTranslator; children: JSX.Element }) {
-  return <I18nContext.Provider value={props.translator}>{props.children}</I18nContext.Provider>;
+  return <I18nContext value={props.translator}>{props.children}</I18nContext>;
 }
 
 export function useI18n(): UiTranslator {
-  const translator = useContext(I18nContext);
-  if (!translator) throw new Error("I18nProvider is missing.");
-  return translator;
+  return useContext(I18nContext);
 }
 
 // Applies the language and title before the first render. Titles receive the product name as $1.

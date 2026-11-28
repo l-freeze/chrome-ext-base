@@ -1,5 +1,5 @@
 import "../styles/app.css";
-import { render } from "solid-js/web";
+import { render } from "@solidjs/web";
 import { createPopupApplication } from "../../composition/popup";
 import { loadTranslator } from "../../composition/i18n";
 import { I18nProvider, prepareDocument } from "../i18n";

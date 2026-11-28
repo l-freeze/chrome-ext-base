@@ -1,5 +1,5 @@
 import "../styles/app.css";
-import { render } from "solid-js/web";
+import { render } from "@solidjs/web";
 import { createEnvironment } from "../../composition/environment";
 import { createSettings } from "../../composition/settings";
 import { loadTranslator } from "../../composition/i18n";

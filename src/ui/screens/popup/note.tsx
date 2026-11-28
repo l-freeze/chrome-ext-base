@@ -1,5 +1,5 @@
 // Sample section: the note editor, the REST import, and following notes saved elsewhere.
-import { createSignal, onCleanup, onMount } from "solid-js";
+import { createSignal, onSettled } from "solid-js";
 import type { NoteActions, NoteChanges, NoteReminderDismissal } from "../../../features/notes/ports";
 import { MAX_NOTE_LENGTH } from "../../../features/notes/note";
 import type { ImportFailure, Note } from "../../../features/notes/note";
@@ -16,8 +16,6 @@ const importFailures: Record<ImportFailure, MessageKey> = {
 };
 
 export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChanges; reminder: NoteReminderDismissal }) {
-  // Opening the note counts as looking at it again.
-  onMount(() => { void props.reminder.dismissReminder(undefined).catch(() => {}); });
   const { t, language } = useI18n();
   const formatter = new Intl.NumberFormat(language);
   let form!: HTMLFormElement;
@@ -30,26 +28,30 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
   const count = () => t("noteCount", formatter.format(text().length), formatter.format(MAX_NOTE_LENGTH));
   const accept = (note: Note) => { setText(note.text); setSavedText(note.text); };
 
-  // Notes saved elsewhere (another screen, the context menu) replace the view, never an unsaved draft.
-  onCleanup(connectLive(() => props.notes.loadNote(undefined), (value, error) => props.noteChanges.subscribe(value, error), (note, changed) => {
-    if (busy() === "init") {
+  onSettled(() => {
+    // Opening the note counts as looking at it again.
+    void props.reminder.dismissReminder(undefined).catch(() => {});
+    // Notes saved elsewhere (another screen, the context menu) replace the view, never an unsaved draft.
+    const stop = connectLive(() => props.notes.loadNote(undefined), (value, error) => props.noteChanges.subscribe(value, error), (note, changed) => {
+      if (busy() === "init") {
+        accept(note);
+        setBusy(undefined);
+        show("popupReady");
+        return;
+      }
+      if (!changed || busy() || note.text === savedText()) return;
+      if (text() !== savedText()) {
+        setSavedText(note.text);
+        show("noteRemoteDraftKept", "dirty");
+        return;
+      }
       accept(note);
-      setBusy(undefined);
-      show("popupReady");
-      return;
-    }
-    if (!changed || busy() || note.text === savedText()) return;
-    if (text() !== savedText()) {
-      setSavedText(note.text);
-      show("noteRemoteDraftKept", "dirty");
-      return;
-    }
-    accept(note);
-    show("noteRemoteApplied", "success");
-  }, () => {
-    show(busy() === "init" ? "popupLoadFailed" : "noteStoredReadFailed", "error");
-  }));
-  onCleanup(() => { disposed = true; });
+      show("noteRemoteApplied", "success");
+    }, () => {
+      show(busy() === "init" ? "popupLoadFailed" : "noteStoredReadFailed", "error");
+    });
+    return () => { disposed = true; stop(); };
+  });
 
   async function perform(action: "save" | "import", operation: () => Promise<Note>, pending: MessageKey, success: MessageKey, failure: (error: unknown) => MessageKey) {
     if (busy()) return;
@@ -83,12 +85,14 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
             </label>
             <span class="badge badge-sm badge-soft badge-primary note-counter" id="note-count" aria-live="off">{count()}</span>
           </div>
-          <textarea id="note" name="note" class="textarea textarea-ghost note-editor" rows={5} maxLength={MAX_NOTE_LENGTH}
+          <textarea id="note" name="note" class="textarea textarea-ghost note-editor" rows={5} maxlength={MAX_NOTE_LENGTH}
             placeholder={t("popupNotePlaceholder")}
             aria-describedby="note-help note-count" disabled={busy() !== undefined} value={text()}
             onInput={(event) => {
-              setText(event.currentTarget.value);
-              const dirty = text() !== savedText();
+              // A setter's value reads back only after the next flush, so compare the typed text itself.
+              const value = event.currentTarget.value;
+              setText(value);
+              const dirty = value !== savedText();
               show(dirty ? "popupDirty" : "popupClean", dirty ? "dirty" : "idle");
             }}
             onKeyDown={(event) => {

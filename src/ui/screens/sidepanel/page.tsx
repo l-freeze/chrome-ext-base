@@ -1,5 +1,5 @@
 // Sample section: per-site access and capture of the panel window's active tab, with its own selection preference.
-import { createSignal, onCleanup, Show } from "solid-js";
+import { createSignal, onSettled, Show } from "solid-js";
 import type { PageActions } from "../../../features/page/ports";
 import type { PageInfo } from "../../../features/page/page";
 import { PageCaptureError } from "../../../features/page/page";
@@ -46,12 +46,14 @@ export function PageSection(props: { page: PageActions; access: SiteAccessAction
     }
   }
 
-  onCleanup(props.accessChanges.subscribe(() => { void refreshAccess(); }));
-  onCleanup(() => { disposed = true; revision++; });
-  void props.page.loadPreferences(undefined).then((value) => {
-    if (!disposed) setIncludeSelection(value.includeSelection);
-  }, () => { if (!disposed) setPageStatus(message("capturePreferencesFailed", true)); });
-  void refreshAccess();
+  onSettled(() => {
+    const stop = props.accessChanges.subscribe(() => { void refreshAccess(); });
+    void props.page.loadPreferences(undefined).then((value) => {
+      if (!disposed) setIncludeSelection(value.includeSelection);
+    }, () => { if (!disposed) setPageStatus(message("capturePreferencesFailed", true)); });
+    void refreshAccess();
+    return () => { disposed = true; revision++; stop(); };
+  });
 
   function toggle(value: boolean) {
     const previous = includeSelection();
@@ -107,14 +109,14 @@ export function PageSection(props: { page: PageActions; access: SiteAccessAction
         <div class="panel-site"><span class="panel-site-dot" aria-hidden="true" /><span>{siteLabel()}</span></div>
         <Status value={accessStatus()} />
         <Show when={available() && !available()!.allowed}>
-          <button type="button" class="btn btn-soft btn-primary" disabled={granting()} aria-busy={granting()} onClick={grant}>{t("sidepanelAllow")}</button>
+          <button type="button" class="btn btn-soft btn-primary" disabled={granting()} aria-busy={granting() ? "true" : "false"} onClick={grant}>{t("sidepanelAllow")}</button>
         </Show>
         <label class="panel-option">
           <input type="checkbox" class="toggle toggle-primary toggle-sm" checked={includeSelection() ?? false}
             disabled={includeSelection() === undefined} onChange={(event) => toggle(event.currentTarget.checked)} />
           {t("captureIncludeSelection")}
         </label>
-        <button type="button" class="btn btn-primary" disabled={captureDisabled()} aria-busy={capturing()} onClick={capture}>{t("captureButton")}</button>
+        <button type="button" class="btn btn-primary" disabled={captureDisabled()} aria-busy={capturing() ? "true" : "false"} onClick={capture}>{t("captureButton")}</button>
         <Status value={pageStatus()} />
         <Show when={captured()}>{(info) => (
           <div class="panel-result">

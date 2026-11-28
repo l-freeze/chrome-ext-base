@@ -1,5 +1,5 @@
-import { children, createSignal, onCleanup, Show } from "solid-js";
-import type { JSX } from "solid-js";
+import { children, createSignal, onSettled, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { SettingsActions, SettingsChanges } from "../../../features/settings/ports";
 import { applyTheme, connectSettings } from "../../settings";
 import { useI18n } from "../../i18n";
@@ -18,7 +18,7 @@ export function Sidepanel(props: { app: SidepanelApplication; children?: JSX.Ele
   const sections = children(() => props.children);
   const [status, setStatus] = createSignal<{ key: MessageKey; error: boolean }>({ key: "settingsLoading", error: false });
 
-  onCleanup(connectSettings(props.app.settings, props.app.settingsChanges, (value, changed) => {
+  onSettled(() => connectSettings(props.app.settings, props.app.settingsChanges, (value, changed) => {
     applyTheme(value);
     setStatus({ key: changed ? "sidepanelSettingsChanged" : "settingsAutoApply", error: false });
   }, () => setStatus({ key: "sidepanelSettingsUnreadable", error: true })));
