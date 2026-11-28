@@ -3,3 +3,8 @@ engineStrict: true
 saveExact: true
 strictDepBuilds: true
 allowBuilds: {}
+permissions:
+  '@solidjs/web':
+    skills: true
+  solid-js:
+    skills: true
