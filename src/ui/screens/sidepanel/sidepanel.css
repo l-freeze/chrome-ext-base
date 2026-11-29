@@ -40,8 +40,9 @@
   /* The note is a ruled sheet on the panel ground, the same sheet as the popup's (kept separate: the entries share no screen CSS).
      The height is whole lines and each rule sits just under the glyphs of its line ((1lh + 1em) / 2 is the bottom of the em box
      centred in the line, and the gap below it grows with the font), so a new font, font size, or line height keeps it aligned. */
-  .panel-note-card { background: transparent; border: 0; }
-  .panel-note-card .card-body { padding: 0; }
+  /* Without a card, spacing groups the note: tight inside (heading, sheet, actions, status), wider against its neighbours. */
+  .panel-note-card { background: transparent; border: 0; margin-block: 8px; }
+  .panel-note-card .card-body { padding: 0; gap: 8px; }
   .panel-editor {
     --rule: color-mix(in oklch, var(--color-primary) 11%, transparent);
     /* Font size and fonts are limited to what README「ポップアップとサイドパネルのメモ欄」 records as checked; sizes outside it are clamped. */
