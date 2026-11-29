@@ -61,7 +61,7 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
 
   return (
     <>
-      <section class="card panel-card" aria-labelledby="panel-note-title">
+      <section class="card panel-card panel-note-card" aria-labelledby="panel-note-title">
         <form ref={form} class="card-body" aria-busy={busy() ? "true" : "false"} onSubmit={(event) => {
           event.preventDefault();
           void perform(() => props.notes.saveNote({ text: text() }));
