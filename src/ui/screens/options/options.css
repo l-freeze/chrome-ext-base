@@ -6,7 +6,7 @@
   .options-heading h2 { font-size: clamp(24px, 4vw, 32px); font-weight: 750; letter-spacing: -.8px; margin-block: 8px; }
   .options-heading > p:last-child { font-size: 13px; color: var(--ui-muted); line-height: 1.8; }
   .options-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; gap: 24px; }
-  .settings-card { border: 1px solid var(--color-base-300); box-shadow: 0 5px 20px color-mix(in oklch, var(--color-neutral) 4%, transparent); }
+  .settings-card { border: 1px solid var(--color-base-300); box-shadow: 0 5px 20px color-mix(in oklch, var(--ui-shadow) 4%, transparent); }
   .settings-card .card-body { padding: 26px; gap: 22px; }
   .settings-card h3 { font-size: 16px; font-weight: 700; }
   .setting-label { display: block; font-size: 13px; font-weight: 650; }
