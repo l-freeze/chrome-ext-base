@@ -374,9 +374,6 @@
   "popupSettingsUnreadable": {
     "message": "Can't read settings. Reset them on the Settings page."
   },
-  "optionsEyebrow": {
-    "message": "MAKE IT YOURS"
-  },
   "optionsHeading": {
     "message": "Make it work for you."
   },
@@ -451,9 +448,6 @@
   },
   "optionsImportInvalid": {
     "message": "This file can't be imported. Choose a file exported from these settings. Nothing was changed."
-  },
-  "optionsLiveBadge": {
-    "message": "LIVE PREVIEW"
   },
   "optionsLiveHeading": {
     "message": "Save, and it's already applied."

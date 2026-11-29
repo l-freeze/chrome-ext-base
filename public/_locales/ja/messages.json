@@ -374,9 +374,6 @@
   "popupSettingsUnreadable": {
     "message": "設定を読み出せません。設定画面で初期設定に戻してください。"
   },
-  "optionsEyebrow": {
-    "message": "MAKE IT YOURS"
-  },
   "optionsHeading": {
     "message": "あなたの使いやすさに。"
   },
@@ -451,9 +448,6 @@
   },
   "optionsImportInvalid": {
     "message": "このファイルは読み込めません。書き出した設定ファイルを選んでください。設定は変更していません。"
-  },
-  "optionsLiveBadge": {
-    "message": "LIVE PREVIEW"
   },
   "optionsLiveHeading": {
     "message": "保存したら、もう反映。"

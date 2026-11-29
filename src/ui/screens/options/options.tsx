@@ -13,6 +13,14 @@ export interface OptionsVariant {
   previewNote: MessageKey;
 }
 
+// Status messages read by state, so failures and unsaved drafts do not look like routine progress.
+type StatusTone = "neutral" | "success" | "warning" | "error";
+const statusTones: Partial<Record<MessageKey, StatusTone>> = {
+  optionsSaved: "success", optionsResetDone: "success", optionsImported: "success", optionsExported: "success", optionsRemoteApplied: "success",
+  unsavedChanges: "warning", optionsRemoteDraftKept: "warning",
+  optionsUnreadable: "error", optionsSaveFailed: "error", optionsImportInvalid: "error",
+};
+
 export function Options(props: { actions: SettingsActions; changes: SettingsChanges; variant: OptionsVariant }) {
   const { t } = useI18n();
   let dialog!: HTMLDialogElement;
@@ -23,6 +31,7 @@ export function Options(props: { actions: SettingsActions; changes: SettingsChan
   const [busy, setBusy] = createSignal(true);
   const [dirty, setDirty] = createSignal(false);
   const [status, setStatus] = createSignal<MessageKey>("settingsLoading");
+  const tone = () => statusTones[status()] ?? "neutral";
 
   function render(value: Settings) {
     setTheme(value.theme);
@@ -90,7 +99,7 @@ export function Options(props: { actions: SettingsActions; changes: SettingsChan
 
   return (
     <>
-      <div class="options-heading"><p class="eyebrow">{t("optionsEyebrow")}</p><h2>{t("optionsHeading")}</h2><p>{t("optionsIntro")}</p></div>
+      <div class="options-heading"><h2>{t("optionsHeading")}</h2><p>{t("optionsIntro")}</p></div>
       <div class="options-grid">
         <section class="card bg-base-100 settings-card" aria-labelledby="settings-title">
           <form class="card-body" aria-busy={busy() ? "true" : "false"}
@@ -111,7 +120,8 @@ export function Options(props: { actions: SettingsActions; changes: SettingsChan
               </select>
               <button class="btn btn-primary w-full" type="submit">{t("optionsSave")}</button>
             </fieldset>
-            <p id="options-status" role="status" aria-live="polite">{t(status())}</p>
+            <p id="options-status" class={{ "is-success": tone() === "success", "is-warning": tone() === "warning", "is-error": tone() === "error" }}
+              role="status" aria-live="polite">{t(status())}</p>
           </form>
           <div class="reset-section">
             <div><h3>{t("optionsResetHeading")}</h3><p>{t("optionsResetHelp")}</p></div>
@@ -129,7 +139,6 @@ export function Options(props: { actions: SettingsActions; changes: SettingsChan
         </section>
         <aside class="card live-guide" aria-labelledby="live-title">
           <div class="card-body">
-            <span class="badge badge-soft badge-primary badge-sm">{t("optionsLiveBadge")}</span>
             <h3 id="live-title">{t("optionsLiveHeading")}</h3>
             <p>{t("optionsLiveBody")}</p>
             <ol><li>{t("optionsLiveStep1")}</li><li>{t("optionsLiveStep2")}</li><li>{t("optionsLiveStep3")}</li></ol>
