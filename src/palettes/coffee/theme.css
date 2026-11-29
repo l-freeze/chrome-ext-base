@@ -34,6 +34,8 @@
   --depth: 0;
   --noise: 0;
   --ui-muted: #7a6a5f;
+  /* Shadow tint: dark in both themes, so a shadow never lightens the ground. */
+  --ui-shadow: #2f2520;
   --ui-paper: #fcf9f6;
   --ui-coffee: #f3e6d8;
   --ui-coffee-content: #6f4527;
@@ -73,6 +75,8 @@
   --depth: 0;
   --noise: 0;
   --ui-muted: #bfae9f;
+  /* Shadow tint: dark in both themes, so a shadow never lightens the ground. */
+  --ui-shadow: #000000;
   --ui-paper: #251e1a;
   --ui-coffee: #3a2c22;
   --ui-coffee-content: #e9c4a1;

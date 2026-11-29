@@ -48,7 +48,7 @@
     background-color: var(--color-base-100);
     background-image: repeating-linear-gradient(to bottom, transparent 0 var(--rule-top), var(--rule) var(--rule-top) calc(var(--rule-top) + 1px), transparent calc(var(--rule-top) + 1px) 1lh);
     background-position: 0 var(--note-pad); background-attachment: local;
-    box-shadow: 0 1px 2px color-mix(in oklch, var(--color-neutral) 6%, transparent), 0 12px 28px color-mix(in oklch, var(--color-neutral) 8%, transparent);
+    box-shadow: 0 1px 2px color-mix(in oklch, var(--ui-shadow) 6%, transparent), 0 12px 28px color-mix(in oklch, var(--ui-shadow) 8%, transparent);
     /* The line height is a ratio of the font size (28px at 15px), so a larger font keeps room for the rule under its glyphs. */
     font-size: clamp(12px, var(--note-font-size), 28px); line-height: calc(28 / 15); caret-color: var(--color-primary);
   }
