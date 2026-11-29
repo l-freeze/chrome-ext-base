@@ -37,7 +37,7 @@
      font size, or line height keeps the sheet aligned. */
   .note-editor {
     --rule: color-mix(in oklch, var(--color-primary) 11%, transparent);
-    /* Font size and fonts are limited to what README「ポップアップのメモ欄」 records as checked; sizes outside it are clamped. */
+    /* Font size and fonts are limited to what README「ポップアップとサイドパネルのメモ欄」 records as checked; sizes outside it are clamped. */
     --note-font-size: 15px; --note-rows: 6; --note-pad: 6px; --note-border: 1px;
     --rule-top: calc((1lh + 1em) / 2 + .14em);
     width: 100%; min-width: 0; resize: vertical;
