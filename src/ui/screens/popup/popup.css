@@ -37,7 +37,8 @@
      font size, or line height keeps the sheet aligned. */
   .note-editor {
     --rule: color-mix(in oklch, var(--color-primary) 11%, transparent);
-    --note-rows: 6; --note-pad: 6px; --note-border: 1px;
+    /* Font size and fonts are limited to what README「ポップアップのメモ欄」 records as checked; sizes outside it are clamped. */
+    --note-font-size: 15px; --note-rows: 6; --note-pad: 6px; --note-border: 1px;
     --rule-top: calc((1lh + 1em) / 2 + .14em);
     width: 100%; min-width: 0; resize: vertical;
     height: calc(var(--note-rows) * 1lh + 2 * (var(--note-pad) + var(--note-border)));
@@ -49,7 +50,7 @@
     background-position: 0 var(--note-pad); background-attachment: local;
     box-shadow: 0 1px 2px color-mix(in oklch, var(--color-neutral) 6%, transparent), 0 12px 28px color-mix(in oklch, var(--color-neutral) 8%, transparent);
     /* The line height is a ratio of the font size (28px at 15px), so a larger font keeps room for the rule under its glyphs. */
-    font-size: 15px; line-height: calc(28 / 15); caret-color: var(--color-primary);
+    font-size: clamp(12px, var(--note-font-size), 28px); line-height: calc(28 / 15); caret-color: var(--color-primary);
   }
   .note-editor::placeholder { color: var(--ui-muted); opacity: .85; }
   .note-editor::selection { background: color-mix(in oklch, var(--color-primary) 24%, transparent); }
