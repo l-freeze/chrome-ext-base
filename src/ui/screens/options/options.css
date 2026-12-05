@@ -4,6 +4,8 @@
   .options-page .extension-shell { max-width: 1000px; margin-inline: auto; padding: 32px; }
   .options-page .app-footer { margin-top: 32px; }
   .options-heading { margin-block: 38px 26px; }
+  /* The heading takes focus after a notice closes; its ring hugs the word. */
+  .options-heading h2 { width: fit-content; }
   .options-heading h2:focus { outline: none; }
   .options-heading h2:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; border-radius: 4px; }
   .options-heading h2 { font-size: clamp(24px, 4vw, 32px); font-weight: 750; letter-spacing: -.8px; margin-block: 8px; }

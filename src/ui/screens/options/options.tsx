@@ -62,10 +62,11 @@ export function Options(props: { actions: SettingsActions; changes: SettingsChan
 
   // A notice replaces the previous one and stays until the next reset or backup action, so the page never jumps
   // while the form is edited. The status line then describes the form as it stands.
+  // A failure changes nothing on the form, so the status line stays as it is and screen readers hear only the notice.
   function showNotice(key: MessageKey, failed: boolean) {
     if (disposed) return;
     setNotice({ key, failed });
-    setStatus(dirty() ? "unsavedChanges" : "optionsUpToDate");
+    if (!failed) setStatus(dirty() ? "unsavedChanges" : "optionsUpToDate");
     setAnnouncement("");
     requestAnimationFrame(() => { if (!disposed) setAnnouncement(t(key)); });
   }
@@ -80,7 +81,7 @@ export function Options(props: { actions: SettingsActions; changes: SettingsChan
   async function perform(operation: () => Promise<Settings>, message: MessageKey, failure: (error: unknown) => MessageKey, inNotice = false) {
     if (busy()) return;
     setBusy(true);
-    setStatus("statusSaving");
+    if (!inNotice) setStatus("statusSaving");
     try {
       const value = await operation();
       if (disposed) return;
