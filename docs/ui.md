@@ -142,7 +142,7 @@ CSS の検出範囲は `@source "../"` で `src/ui` に限定しています。
 ブランド色は `--color-primary` と `--color-primary-content`、
 カードや背景は `--color-base-*`、角丸は `--radius-*` を変更します。
 独自の紙・コーヒーカードの色は `--ui-paper` と `--ui-coffee*`、影の色は `--ui-shadow`（ロゴの影は `--ui-mark-shadow`）です。
-影の色はダークでも暗い色にします。`--color-neutral` はダークで明るい色になるため、影に混ぜると暗い背景の上で明るい靄になります。
+影の色はダークでも暗い色にします。ライトの `--ui-mark-shadow` は `--color-primary` と同じ色にしているので、ブランド色を変えたら合わせて変えます。`--color-neutral` はダークで明るい色になるため、影に混ぜると暗い背景の上で明るい靄になります。
 
 特定のテーマを固定して確認する場合は HTML に `data-theme="notebook"` または
 `data-theme="notebook-dark"` を設定できます。属性がないときに OS の設定へ追従します。
