@@ -17,7 +17,7 @@
   .panel-shell .empty-state { border-style: dashed; }
   .panel-shell .empty-state h2 { font-size: 15px; font-weight: 700; }
   .panel-shell .empty-state p { color: var(--ui-muted); font-size: 12px; line-height: 1.8; overflow-wrap: anywhere; }
-  .panel-footer { padding: 0 4px; color: var(--ui-muted); font-size: 11px; line-height: 1.8; }
+  .panel-footer { color: var(--ui-muted); font-size: 11px; line-height: 1.8; }
   .panel-footer p + p { margin-top: 4px; }
   .panel-shell [data-error="true"] { color: var(--color-error); }
   @media (max-width: 300px) {
