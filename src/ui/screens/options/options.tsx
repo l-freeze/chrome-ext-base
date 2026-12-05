@@ -27,6 +27,9 @@ export function Options(props: { actions: SettingsActions; changes: SettingsChan
   // so a failed import never reads as a save result.
   const [notice, setNotice] = createSignal<{ key: MessageKey; failed: boolean }>();
   let noticeElement: HTMLDivElement | undefined;
+  let headingElement: HTMLHeadingElement | undefined;
+  // Screen readers hear the message from a hidden live region. It is emptied first, so the same result twice is announced twice.
+  const [announcement, setAnnouncement] = createSignal("");
   createEffect(() => notice(), (value) => {
     if (!value || !noticeElement) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -57,13 +60,20 @@ export function Options(props: { actions: SettingsActions; changes: SettingsChan
     return () => { disposed = true; stop(); };
   });
 
-  // `inNotice` sends the result to the notice at the top instead of the status line under the save button.
   // A notice replaces the previous one and stays until the next reset or backup action, so the page never jumps
   // while the form is edited. The status line then describes the form as it stands.
   function showNotice(key: MessageKey, failed: boolean) {
     if (disposed) return;
     setNotice({ key, failed });
     setStatus(dirty() ? "unsavedChanges" : "optionsUpToDate");
+    setAnnouncement("");
+    requestAnimationFrame(() => { if (!disposed) setAnnouncement(t(key)); });
+  }
+  // Closing the notice removes the focused button, so focus moves to the page heading.
+  function dismissNotice() {
+    setNotice(undefined);
+    setAnnouncement("");
+    headingElement?.focus();
   }
 
   // `inNotice` sends the result to the notice at the top instead of the status line under the save button.
@@ -76,7 +86,11 @@ export function Options(props: { actions: SettingsActions; changes: SettingsChan
       if (disposed) return;
       render(value);
       if (inNotice) showNotice(message, false);
-      else setStatus(message);
+      else {
+        setStatus(message);
+        // A successful save makes an earlier failure notice stale.
+        if (notice()?.failed) setNotice(undefined);
+      }
     } catch (error) {
       if (disposed) return;
       if (inNotice) showNotice(failure(error), true);
@@ -112,21 +126,19 @@ export function Options(props: { actions: SettingsActions; changes: SettingsChan
 
   return (
     <>
-      <div class="options-heading"><p class="eyebrow">{t("optionsEyebrow")}</p><h2>{t("optionsHeading")}</h2><p>{t("optionsIntro")}</p></div>
-      {/* The live region stays in the page, so screen readers announce each new notice when its text changes. */}
-      <div class="options-notice-region" aria-live={notice()?.failed ? "assertive" : "polite"} aria-atomic="true">
+      <div class="options-heading"><p class="eyebrow">{t("optionsEyebrow")}</p><h2 ref={(element) => { headingElement = element; }} tabindex="-1">{t("optionsHeading")}</h2><p>{t("optionsIntro")}</p></div>
+      <p class="sr-only" aria-live={notice()?.failed ? "assertive" : "polite"} aria-atomic="true">{announcement()}</p>
       <Show when={notice()}>{(value) => (
         <div ref={(element) => { noticeElement = element; }} class={["alert alert-soft options-notice", value().failed ? "alert-error" : "alert-success"]}>
           <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             {value().failed ? <path d="M12 8v5m0 3.5h.01M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /> : <path d="m5 12.5 4.5 4.5L19 7.5" />}
           </svg>
           <span class="flex-1">{t(value().key)}</span>
-          <button type="button" class="btn btn-ghost btn-sm btn-square" aria-label={t("optionsNoticeClose")} onClick={() => setNotice(undefined)}>
+          <button type="button" class="btn btn-ghost btn-sm btn-square" aria-label={t("optionsNoticeClose")} onClick={dismissNotice}>
             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
         </div>
       )}</Show>
-      </div>
       <div class="options-grid">
         <section class="card bg-base-100 settings-card" aria-labelledby="settings-title">
           <form class="card-body" aria-busy={busy() ? "true" : "false"}
