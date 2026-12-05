@@ -378,7 +378,7 @@
     "message": "MAKE IT YOURS"
   },
   "optionsHeading": {
-    "message": "Make it work for you."
+    "message": "Settings"
   },
   "optionsIntro": {
     "message": "Choose how the extension looks."
@@ -397,9 +397,6 @@
   },
   "optionsSave": {
     "message": "Save settings"
-  },
-  "optionsLoaded": {
-    "message": "Settings loaded."
   },
   "optionsRemoteDraftKept": {
     "message": "Settings were updated elsewhere. Your edits are kept; saving will overwrite them."
@@ -451,6 +448,21 @@
   },
   "optionsImportInvalid": {
     "message": "This file can't be imported. Choose a file exported from these settings. Nothing was changed."
+  },
+  "optionsUpToDate": {
+    "message": "Showing your saved settings."
+  },
+  "optionsExportFailed": {
+    "message": "Couldn't export your settings. Try again."
+  },
+  "optionsImportFailed": {
+    "message": "Couldn't import the file. Nothing was changed. Try again."
+  },
+  "optionsResetFailed": {
+    "message": "Couldn't reset your settings. Nothing was changed. Try again."
+  },
+  "optionsNoticeClose": {
+    "message": "Dismiss"
   },
   "optionsLiveBadge": {
     "message": "LIVE PREVIEW"

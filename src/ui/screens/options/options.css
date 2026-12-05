@@ -1,19 +1,26 @@
 @layer utilities {
-  body.options-page { width: 100%; max-width: none; min-height: 100vh; }
+  /* Japanese wraps at phrase boundaries instead of mid-word; other languages are unaffected. */
+  body.options-page { width: 100%; max-width: none; min-height: 100vh; word-break: auto-phrase; }
   .options-page .extension-shell { max-width: 1000px; margin-inline: auto; padding: 32px; }
   .options-page .app-footer { margin-top: 32px; }
   .options-heading { margin-block: 38px 26px; }
-  .options-heading h2 { font-size: clamp(24px, 4vw, 32px); font-weight: 750; letter-spacing: -.8px; margin-block: 8px; }
+  .options-heading h2:focus { outline: none; }
+  .options-heading h2:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; border-radius: 4px; }
+  /* The heading takes focus after a notice closes; fit-content keeps its ring around the word. */
+  .options-heading h2 { width: fit-content; font-size: clamp(24px, 4vw, 32px); font-weight: 750; letter-spacing: -.8px; margin-block: 8px; }
   .options-heading > p:last-child { font-size: 13px; color: var(--ui-muted); line-height: 1.8; }
+  /* One row at every width: icon, message, dismiss. The message takes the remaining width. */
+  .options-notice { display: flex; align-items: center; gap: 12px; text-align: start; margin-bottom: 18px; font-size: 13px; line-height: 1.7; scroll-margin-top: 16px; }
   .options-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; gap: 24px; }
   .settings-card { border: 1px solid var(--color-base-300); box-shadow: 0 5px 20px color-mix(in oklch, var(--ui-shadow) 4%, transparent); }
-  .settings-card .card-body { padding: 26px; gap: 22px; }
+  .settings-card .card-body { padding: 24px; gap: 22px; }
   .settings-card h3 { font-size: 16px; font-weight: 700; }
   .setting-label { display: block; font-size: 13px; font-weight: 650; }
   .setting-description { font-size: 12px; line-height: 1.8; color: var(--ui-muted); margin-block: 7px 14px; }
   .settings-card fieldset > button { margin-top: 14px; }
   #options-status { font-size: 12px; line-height: 1.8; color: var(--ui-muted); min-height: 42px; }
-  .reset-section { border-top: 1px solid var(--color-base-300); padding: 22px 26px; display: flex; align-items: center; gap: 20px; }
+  .reset-section { border-top: 1px solid var(--color-base-300); padding: 22px 24px; display: flex; align-items: center; gap: 20px; }
+  .reset-section > div:first-child { flex: 1; min-width: 0; }
   .reset-section h3 { font-size: 13px; }
   .reset-section p { font-size: 11px; color: var(--ui-muted); line-height: 1.8; margin-top: 5px; }
   .reset-section button { flex-shrink: 0; }
@@ -28,7 +35,8 @@
     .options-page .extension-shell { padding: 22px 18px; }
     .options-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
     .options-heading { margin-top: 28px; }
-    .settings-card .card-body { padding: 20px; }
-    .reset-section { padding: 20px; }
+    .settings-card .card-body, .live-guide .card-body { padding: 20px; }
+    /* Narrow: actions go under their description, so the text keeps the full width. */
+    .reset-section { padding: 20px; flex-direction: column; align-items: flex-start; gap: 12px; }
   }
 }

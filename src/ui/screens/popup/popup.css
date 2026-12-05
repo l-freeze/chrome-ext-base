@@ -53,6 +53,9 @@
     font-size: clamp(12px, var(--note-font-size), 28px); line-height: calc(28 / 15); caret-color: var(--color-primary);
   }
   .note-editor::placeholder { color: var(--ui-muted); opacity: .85; }
+  /* The scrollbar takes the grip's muted tone on the sheet's own color, so it reads as part of the sheet. */
+  .note-editor { scrollbar-color: color-mix(in oklch, var(--ui-muted) 55%, transparent) var(--color-base-100); }
+  .note-editor:disabled { scrollbar-color: color-mix(in oklch, var(--ui-muted) 55%, transparent) var(--ui-paper); }
   .note-editor::selection { background: color-mix(in oklch, var(--color-primary) 24%, transparent); }
   .note-editor:focus { outline: 2px solid var(--color-primary); outline-offset: 0; background-color: var(--color-base-100); }
   .note-editor:disabled { color: var(--ui-muted); background-color: var(--ui-paper); border-color: var(--color-base-300); }
