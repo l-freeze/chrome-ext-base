@@ -36,6 +36,8 @@
   --ui-muted: #706881;
   /* Shadow tint: dark in both themes, so a shadow never lightens the ground. */
   --ui-shadow: #2a253c;
+  /* Brand mark shadow: the primary tint in light, dark in dark so it never lightens the ground. */
+  --ui-mark-shadow: #6951d7;
   --ui-paper: #fbfafc;
   --ui-coffee: #f5eee8;
   --ui-coffee-content: #785338;
@@ -77,6 +79,8 @@
   --ui-muted: #b6acc8;
   /* Shadow tint: dark in both themes, so a shadow never lightens the ground. */
   --ui-shadow: #000000;
+  /* Brand mark shadow: the primary tint in light, dark in dark so it never lightens the ground. */
+  --ui-mark-shadow: #000000;
   --ui-paper: #232135;
   --ui-coffee: #342b2a;
   --ui-coffee-content: #e1bda0;
