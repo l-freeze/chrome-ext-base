@@ -56,6 +56,11 @@
   .note-editor::selection { background: color-mix(in oklch, var(--color-primary) 24%, transparent); }
   .note-editor:focus { outline: 2px solid var(--color-primary); outline-offset: 0; background-color: var(--color-base-100); }
   .note-editor:disabled { color: var(--ui-muted); background-color: var(--ui-paper); border-color: var(--color-base-300); }
+  /* The resize grip, drawn from the palette and kept inside the rounded corner so the focus ring never meets it. */
+  .note-editor::-webkit-resizer {
+    background: linear-gradient(135deg, transparent 0 45%, var(--ui-muted) 45% 55%, transparent 55% 70%, var(--ui-muted) 70% 80%, transparent 80%)
+      2px 2px / 9px 9px no-repeat;
+  }
   .note-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 2px; }
   .keyboard-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; font-size: 10px; color: var(--ui-muted); }
   .keyboard-hint .kbd { border-color: var(--color-base-300); font-size: 10px; background: var(--color-base-100); box-shadow: none; }

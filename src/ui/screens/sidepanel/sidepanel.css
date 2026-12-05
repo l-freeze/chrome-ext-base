@@ -64,6 +64,11 @@
   .panel-editor::selection { background: color-mix(in oklch, var(--color-primary) 24%, transparent); }
   .panel-editor:focus { outline: 2px solid var(--color-primary); outline-offset: 0; background-color: var(--color-base-100); }
   .panel-editor:disabled { color: var(--ui-muted); background-color: var(--ui-paper); border-color: var(--color-base-300); }
+  /* The resize grip, drawn from the palette and kept inside the rounded corner so the focus ring never meets it. */
+  .panel-editor::-webkit-resizer {
+    background: linear-gradient(135deg, transparent 0 45%, var(--ui-muted) 45% 55%, transparent 55% 70%, var(--ui-muted) 70% 80%, transparent 80%)
+      2px 2px / 9px 9px no-repeat;
+  }
   .panel-note-actions .btn { min-width: 104px; margin-left: auto; }
   .panel-rest { background: var(--ui-coffee); color: var(--ui-coffee-content); border: 1px solid var(--color-base-300); }
   .panel-rest summary { padding: 14px 16px; cursor: pointer; font-size: 13px; font-weight: 650; }
