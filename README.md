@@ -108,6 +108,8 @@ pnpm run check
 - `engineStrict: true`: Node.js 26 系の指定を必須にする。
 - `saveExact: true`: 追加する直接依存のバージョンを固定する。
 - `strictDepBuilds: true` / `allowBuilds: {}`: 未確認の依存スクリプトがあればインストールを失敗させる。現在の許可リストは空。
+- `permissions`: 依存パッケージが同梱するエージェント向けの文書（スキル）を使うかの判断。`solid-js` と `@solidjs/web` の Solid 2.0 の解説を許可している。
+- `skills.dirs`: 許可したスキルのリンク先。特定のエージェント名のフォルダーではなく `.agents/skills/` に置く。リンクは `pnpm install` のたびに作られ、`.agents/skills/.gitignore` で Git の対象から外す。
 
 依存を追加する場合は `pnpm add <package>`、開発用なら `pnpm add -D <package>` を使います。
 スクリプト付きの依存で停止したら、そのパッケージの処理を確認し、`allowBuilds` に判断を記録します。
