@@ -378,7 +378,7 @@
     "message": "MAKE IT YOURS"
   },
   "optionsHeading": {
-    "message": "あなたの使いやすさに。"
+    "message": "設定"
   },
   "optionsIntro": {
     "message": "画面の見た目を設定できます。"
@@ -451,6 +451,18 @@
   },
   "optionsImportInvalid": {
     "message": "このファイルは読み込めません。書き出した設定ファイルを選んでください。設定は変更していません。"
+  },
+  "optionsUpToDate": {
+    "message": "保存済みの設定を表示しています。"
+  },
+  "optionsExportFailed": {
+    "message": "設定を書き出せませんでした。もう一度お試しください。"
+  },
+  "optionsImportFailed": {
+    "message": "設定を読み込めませんでした。設定は変更していません。もう一度お試しください。"
+  },
+  "optionsResetFailed": {
+    "message": "初期設定に戻せませんでした。設定は変更していません。もう一度お試しください。"
   },
   "optionsLiveBadge": {
     "message": "LIVE PREVIEW"
