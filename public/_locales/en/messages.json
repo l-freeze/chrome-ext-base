@@ -398,9 +398,6 @@
   "optionsSave": {
     "message": "Save settings"
   },
-  "optionsLoaded": {
-    "message": "Settings loaded."
-  },
   "optionsRemoteDraftKept": {
     "message": "Settings were updated elsewhere. Your edits are kept; saving will overwrite them."
   },
@@ -463,6 +460,9 @@
   },
   "optionsResetFailed": {
     "message": "Couldn't reset your settings. Nothing was changed. Try again."
+  },
+  "optionsNoticeClose": {
+    "message": "Dismiss"
   },
   "optionsLiveBadge": {
     "message": "LIVE PREVIEW"

@@ -49,7 +49,7 @@ export function Options(props: { actions: SettingsActions; changes: SettingsChan
       }
       render(value);
       setBusy(false);
-      setStatus(changed ? "optionsRemoteApplied" : "optionsLoaded");
+      setStatus(changed ? "optionsRemoteApplied" : "optionsUpToDate");
     }, () => {
       setBusy(false);
       setStatus("optionsUnreadable");
@@ -58,20 +58,28 @@ export function Options(props: { actions: SettingsActions; changes: SettingsChan
   });
 
   // `inNotice` sends the result to the notice at the top instead of the status line under the save button.
+  // A notice replaces the previous one and stays until the next reset or backup action, so the page never jumps
+  // while the form is edited. The status line then describes the form as it stands.
+  function showNotice(key: MessageKey, failed: boolean) {
+    if (disposed) return;
+    setNotice({ key, failed });
+    setStatus(dirty() ? "unsavedChanges" : "optionsUpToDate");
+  }
+
+  // `inNotice` sends the result to the notice at the top instead of the status line under the save button.
   async function perform(operation: () => Promise<Settings>, message: MessageKey, failure: (error: unknown) => MessageKey, inNotice = false) {
     if (busy()) return;
     setBusy(true);
-    setNotice(undefined);
     setStatus("statusSaving");
     try {
       const value = await operation();
       if (disposed) return;
       render(value);
-      if (inNotice) { setNotice({ key: message, failed: false }); setStatus("optionsUpToDate"); }
+      if (inNotice) showNotice(message, false);
       else setStatus(message);
     } catch (error) {
       if (disposed) return;
-      if (inNotice) { setNotice({ key: failure(error), failed: true }); setStatus(dirty() ? "unsavedChanges" : "optionsUpToDate"); }
+      if (inNotice) showNotice(failure(error), true);
       else setStatus(failure(error));
     } finally {
       if (!disposed) setBusy(false);
@@ -89,15 +97,15 @@ export function Options(props: { actions: SettingsActions; changes: SettingsChan
       link.download = "settings-backup.json";
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 0);
-      if (!disposed) setNotice({ key: "optionsExported", failed: false });
+      showNotice("optionsExported", false);
     } catch {
-      if (!disposed) setNotice({ key: "optionsExportFailed", failed: true });
+      showNotice("optionsExportFailed", true);
     }
   }
   async function importBackup(file: File) {
     let content: unknown;
     try { content = JSON.parse(await file.text()); }
-    catch { if (!disposed) setNotice({ key: "optionsImportInvalid", failed: true }); return; }
+    catch { showNotice("optionsImportInvalid", true); return; }
     await perform(() => props.actions.importBackup(content), "optionsImported",
       (error) => error instanceof ValidationError ? "optionsImportInvalid" : "optionsImportFailed", true);
   }
@@ -105,19 +113,24 @@ export function Options(props: { actions: SettingsActions; changes: SettingsChan
   return (
     <>
       <div class="options-heading"><p class="eyebrow">{t("optionsEyebrow")}</p><h2>{t("optionsHeading")}</h2><p>{t("optionsIntro")}</p></div>
+      {/* The live region stays in the page, so screen readers announce each new notice when its text changes. */}
+      <div class="options-notice-region" aria-live={notice()?.failed ? "assertive" : "polite"} aria-atomic="true">
       <Show when={notice()}>{(value) => (
-        <div ref={(element) => { noticeElement = element; }} class={["alert alert-soft options-notice", value().failed ? "alert-error" : "alert-success"]}
-          role={value().failed ? "alert" : "status"}>
+        <div ref={(element) => { noticeElement = element; }} class={["alert alert-soft options-notice", value().failed ? "alert-error" : "alert-success"]}>
           <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             {value().failed ? <path d="M12 8v5m0 3.5h.01M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /> : <path d="m5 12.5 4.5 4.5L19 7.5" />}
           </svg>
-          <span>{t(value().key)}</span>
+          <span class="flex-1">{t(value().key)}</span>
+          <button type="button" class="btn btn-ghost btn-sm btn-square" aria-label={t("optionsNoticeClose")} onClick={() => setNotice(undefined)}>
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
         </div>
       )}</Show>
+      </div>
       <div class="options-grid">
         <section class="card bg-base-100 settings-card" aria-labelledby="settings-title">
           <form class="card-body" aria-busy={busy() ? "true" : "false"}
-            onInput={() => { setDirty(true); setNotice(undefined); setStatus("unsavedChanges"); }}
+            onInput={() => { setDirty(true); setStatus("unsavedChanges"); }}
             onSubmit={(event) => {
               event.preventDefault();
               if (!ready() || busy()) return;

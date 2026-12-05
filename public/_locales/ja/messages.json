@@ -398,9 +398,6 @@
   "optionsSave": {
     "message": "設定を保存する"
   },
-  "optionsLoaded": {
-    "message": "設定を読み込みました。"
-  },
   "optionsRemoteDraftKept": {
     "message": "別の画面で設定が更新されました。編集中の入力は保持しています。保存すると現在の入力で上書きします。"
   },
@@ -463,6 +460,9 @@
   },
   "optionsResetFailed": {
     "message": "初期設定に戻せませんでした。設定は変更していません。もう一度お試しください。"
+  },
+  "optionsNoticeClose": {
+    "message": "閉じる"
   },
   "optionsLiveBadge": {
     "message": "LIVE PREVIEW"
