@@ -54,7 +54,7 @@
   }
   .note-editor::placeholder { color: var(--ui-muted); opacity: .85; }
   .note-editor::selection { background: color-mix(in oklch, var(--color-primary) 24%, transparent); }
-  .note-editor:focus { outline: 2px solid var(--color-primary); outline-offset: 2px; background-color: var(--color-base-100); }
+  .note-editor:focus { outline: 2px solid var(--color-primary); outline-offset: 0; background-color: var(--color-base-100); }
   .note-editor:disabled { color: var(--ui-muted); background-color: var(--ui-paper); border-color: var(--color-base-300); }
   .note-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 2px; }
   .keyboard-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; font-size: 10px; color: var(--ui-muted); }

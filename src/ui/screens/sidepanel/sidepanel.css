@@ -62,7 +62,7 @@
   }
   .panel-editor::placeholder { color: var(--ui-muted); opacity: .85; }
   .panel-editor::selection { background: color-mix(in oklch, var(--color-primary) 24%, transparent); }
-  .panel-editor:focus { outline: 2px solid var(--color-primary); outline-offset: 2px; background-color: var(--color-base-100); }
+  .panel-editor:focus { outline: 2px solid var(--color-primary); outline-offset: 0; background-color: var(--color-base-100); }
   .panel-editor:disabled { color: var(--ui-muted); background-color: var(--ui-paper); border-color: var(--color-base-300); }
   .panel-note-actions .btn { min-width: 104px; margin-left: auto; }
   .panel-rest { background: var(--ui-coffee); color: var(--ui-coffee-content); border: 1px solid var(--color-base-300); }
