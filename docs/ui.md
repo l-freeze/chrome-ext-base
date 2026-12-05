@@ -74,7 +74,7 @@ props で画面へ渡し、`@solidjs/web` の `render()` が返す破棄関数�
 購読や初回の読み込みは `onSettled` の中で始め、解除する関数を返します。
 非同期処理の結果は破棄後や古い要求なら反映しません。
 
-Solid 2.0 で 1.x と書き方が変わる点です。
+Solid 2.0 の書き方の決まりです。
 
 - import は `solid-js`（signal・制御フロー・context）と `@solidjs/web`（`render`・`JSX` 型）に分かれます。
   tsconfig の `jsxImportSource` も `@solidjs/web` です。
@@ -84,7 +84,7 @@ Solid 2.0 で 1.x と書き方が変わる点です。
 - context は `<Context value={...}>` がそのまま provider です。provider がないと `useContext` が例外を投げます。
 - HTML の属性名は小文字で書きます（`maxlength`、`tabindex`）。真偽値は属性の有無になるため、
   `aria-busy` などの `"true"`/`"false"` を取る属性は文字列で渡します。
-- 状態で変わるクラスは `class` の配列・オブジェクト形式で書きます（`classList` はありません）。
+- 状態で変わるクラスは `class` の配列・オブジェクト形式で書きます。
 
 Solid は `src/ui` の中だけで使います。features・composition・infrastructure は Solid を import しません。
 `settings.ts` のテーマ適用と設定通知の接続も、フレームワークに依存しない関数のままです。
@@ -141,7 +141,8 @@ CSS の検出範囲は `@source "../"` で `src/ui` に限定しています。
 保存した設定が light / dark の場合は `data-theme` で指定テーマを適用します。
 ブランド色は `--color-primary` と `--color-primary-content`、
 カードや背景は `--color-base-*`、角丸は `--radius-*` を変更します。
-独自の紙・コーヒーカードの色は `--ui-paper` と `--ui-coffee*` です。
+独自の紙・コーヒーカードの色は `--ui-paper` と `--ui-coffee*`、影の色は `--ui-shadow` です。
+影の色はダークでも暗い色にします。`--color-neutral` はダークで明るい色になるため、影に混ぜると暗い背景の上で明るい靄になります。
 
 特定のテーマを固定して確認する場合は HTML に `data-theme="notebook"` または
 `data-theme="notebook-dark"` を設定できます。属性がないときに OS の設定へ追従します。

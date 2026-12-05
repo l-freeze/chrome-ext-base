@@ -108,6 +108,8 @@ pnpm run check
 - `engineStrict: true`: Node.js 26 系の指定を必須にする。
 - `saveExact: true`: 追加する直接依存のバージョンを固定する。
 - `strictDepBuilds: true` / `allowBuilds: {}`: 未確認の依存スクリプトがあればインストールを失敗させる。現在の許可リストは空。
+- `permissions`: 依存パッケージが同梱するエージェント向けの文書（スキル）を使うかの判断。`solid-js` と `@solidjs/web` の Solid 2.0 の解説を許可している。
+- `skills.dirs`: 許可したスキルのリンク先。特定のエージェント名のフォルダーではなく `.agents/skills/` に置く。リンクは `pnpm install` のたびに作られ、`.agents/skills/.gitignore` で Git の対象から外す。
 
 依存を追加する場合は `pnpm add <package>`、開発用なら `pnpm add -D <package>` を使います。
 スクリプト付きの依存で停止したら、そのパッケージの処理を確認し、`allowBuilds` に判断を記録します。
@@ -281,6 +283,19 @@ NODE_ENV=development pnpm exec vite build --mode popup
 - `@solidjs/diagnostics`: 警告は、開発ビルドならこれがなくてもコンソールに出ます。拡張は本番ビルドで動くため、入れただけでは何も記録されません。
 - 開発ビルドの ZIP を作る Actions: 実機の Chrome での確認は、ある程度作り終えてからまとめて行い、細かい操作までは確かめないためです。
   必要なときは上のコマンドで手元で作ります。
+
+<!-- @sample-begin -->
+### ポップアップとサイドパネルのメモ欄
+
+ポップアップとサイドパネルのメモ欄は、罫線入りの紙として表示します。紙の高さと罫線の位置は行の高さと文字サイズから計算するので、
+次の範囲なら文字サイズや書体を変えても行と罫線がずれず、罫線が文字に重なりません。範囲は実際に表示して確かめたものです。
+
+- 文字サイズ: `popup.css` の `.note-editor`、`sidepanel.css` の `.panel-editor` にある `--note-font-size`（既定 15px）で変えます。12〜28px の範囲で、範囲外の値は 12px か 28px に丸めます。
+- 行の高さ: 文字サイズの 28/15 倍です（15px で 28px）。固定の値に変えないでください。文字サイズに近い値にすると、罫線が次の行の文字に接します。
+- 行数: 同じ場所の `--note-rows`（既定はポップアップ 6 行、サイドパネル 8 行）で変えます。
+- 書体: 確かめたのは Inter と Noto Sans JP（既定）、IPAGothic、WenQuanYi Zen Hei、DejaVu Serif、Liberation Serif、JetBrains Mono、Unifont-JP です。
+  ほかの書体に変えるときは、和文・英大文字・英小文字（g や j など下に伸びる字）を入力した画面キャプチャーで、罫線が文字に重ならないことを確かめてください。
+<!-- @sample-end -->
 
 ## 構成
 

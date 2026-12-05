@@ -37,8 +37,33 @@
   .panel-result-url { margin-top: 6px; font-size: 11px; color: var(--ui-muted); }
   .panel-result blockquote { margin-top: 14px; border-left: 2px solid var(--color-primary); padding-left: 12px; font-size: 13px; line-height: 1.9; white-space: pre-wrap; max-height: 40dvh; overflow: auto; }
   .panel-note-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-  .panel-editor { width: 100%; min-width: 0; min-height: 150px; height: clamp(150px, 24dvh, 260px); resize: vertical; padding: 12px; background: var(--ui-paper); border-color: var(--color-base-300); font-size: 14px; line-height: 1.8; }
-  .panel-editor::placeholder { color: var(--ui-muted); }
+  /* The note is a ruled sheet on the panel ground, the same sheet as the popup's (kept separate: the entries share no screen CSS).
+     The height is whole lines and each rule sits just under the glyphs of its line ((1lh + 1em) / 2 is the bottom of the em box
+     centred in the line, and the gap below it grows with the font), so a new font, font size, or line height keeps it aligned. */
+  /* Without a card, spacing groups the note: tight inside (heading, sheet, actions, status), wider against its neighbours. */
+  .panel-note-card { background: transparent; border: 0; margin-block: 8px; }
+  .panel-note-card .card-body { padding: 0; gap: 8px; }
+  .panel-editor {
+    --rule: color-mix(in oklch, var(--color-primary) 11%, transparent);
+    /* Font size and fonts are limited to what README「ポップアップとサイドパネルのメモ欄」 records as checked; sizes outside it are clamped. */
+    --note-font-size: 15px; --note-rows: 8; --note-pad: 6px; --note-border: 1px;
+    --rule-top: calc((1lh + 1em) / 2 + .14em);
+    width: 100%; min-width: 0; resize: vertical;
+    height: calc(var(--note-rows) * 1lh + 2 * (var(--note-pad) + var(--note-border)));
+    min-height: calc(4lh + 2 * (var(--note-pad) + var(--note-border)));
+    max-height: calc(16lh + 2 * (var(--note-pad) + var(--note-border)));
+    padding: var(--note-pad) 18px; border: var(--note-border) solid var(--color-base-300); border-radius: 14px;
+    background-color: var(--color-base-100);
+    background-image: repeating-linear-gradient(to bottom, transparent 0 var(--rule-top), var(--rule) var(--rule-top) calc(var(--rule-top) + 1px), transparent calc(var(--rule-top) + 1px) 1lh);
+    background-position: 0 var(--note-pad); background-attachment: local;
+    box-shadow: 0 1px 2px color-mix(in oklch, var(--ui-shadow) 6%, transparent), 0 12px 28px color-mix(in oklch, var(--ui-shadow) 8%, transparent);
+    /* The line height is a ratio of the font size (28px at 15px), so a larger font keeps room for the rule under its glyphs. */
+    font-size: clamp(12px, var(--note-font-size), 28px); line-height: calc(28 / 15); caret-color: var(--color-primary);
+  }
+  .panel-editor::placeholder { color: var(--ui-muted); opacity: .85; }
+  .panel-editor::selection { background: color-mix(in oklch, var(--color-primary) 24%, transparent); }
+  .panel-editor:focus { outline: 2px solid var(--color-primary); outline-offset: 2px; background-color: var(--color-base-100); }
+  .panel-editor:disabled { color: var(--ui-muted); background-color: var(--ui-paper); border-color: var(--color-base-300); }
   .panel-note-actions .btn { min-width: 104px; margin-left: auto; }
   .panel-rest { background: var(--ui-coffee); color: var(--ui-coffee-content); border: 1px solid var(--color-base-300); }
   .panel-rest summary { padding: 14px 16px; cursor: pointer; font-size: 13px; font-weight: 650; }
