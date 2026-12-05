@@ -58,8 +58,9 @@
   .note-editor:disabled { color: var(--ui-muted); background-color: var(--ui-paper); border-color: var(--color-base-300); }
   /* The resize grip, drawn from the palette and kept inside the rounded corner so the focus ring never meets it. */
   .note-editor::-webkit-resizer {
-    background: linear-gradient(135deg, transparent 0 45%, var(--ui-muted) 45% 55%, transparent 55% 70%, var(--ui-muted) 70% 80%, transparent 80%)
-      2px 2px / 9px 9px no-repeat;
+    /* Two identical strokes, offset by whole CSS pixels that stay whole device pixels at 1x, 1.5x and 2x, so both rasterise alike. */
+    --grip-stroke: linear-gradient(135deg, transparent 0 40%, var(--ui-muted) 40% 60%, transparent 60%);
+    background: var(--grip-stroke) 2px 2px / 6px 6px no-repeat, var(--grip-stroke) 6px 6px / 6px 6px no-repeat;
   }
   .note-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 2px; }
   .keyboard-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; font-size: 10px; color: var(--ui-muted); }
