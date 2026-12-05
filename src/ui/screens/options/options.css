@@ -3,7 +3,7 @@
   .options-page .extension-shell { max-width: 1000px; margin-inline: auto; padding: 32px; }
   .options-page .app-footer { margin-top: 32px; }
   .options-heading { margin-block: 38px 26px; }
-  .options-heading h2 { font-size: 24px; font-weight: 750; letter-spacing: -.6px; margin-block: 0 8px; }
+  .options-heading h2 { font-size: 28px; font-weight: 750; letter-spacing: -.6px; margin-block: 0 8px; }
   .options-heading > p:last-child { font-size: 13px; color: var(--ui-muted); line-height: 1.8; }
   .options-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; gap: 24px; }
   .settings-card { border: 1px solid var(--color-base-300); box-shadow: 0 5px 20px color-mix(in oklch, var(--ui-shadow) 4%, transparent); }
