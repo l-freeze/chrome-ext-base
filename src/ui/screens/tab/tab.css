@@ -52,7 +52,8 @@
   .tab-note-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
   .tab-note-actions > p { flex: 1 1 auto; }
   .tab-note-submit { display: flex; align-items: center; gap: 16px; margin-inline-start: auto; min-width: 0; }
-  .tab-note-submit > p { text-align: end; }
+  /* Balanced lines keep a wrapped status flush against the button without a short orphan line. */
+  .tab-note-submit > p { text-align: end; text-wrap: balance; }
   /* The note is a ruled sheet on the page ground, the same sheet as the popup's and the side panel's, sized for a tab
      (kept separate: the entries share no screen CSS). Unlike theirs, this sheet grows with the note (at least --note-rows lines,
      at most 40), so the page scrolls rather than the box. The height is whole lines and each rule sits just under the glyphs
