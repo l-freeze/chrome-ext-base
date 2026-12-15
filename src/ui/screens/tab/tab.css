@@ -64,20 +64,22 @@
   .tab-editor {
     --rule: color-mix(in oklch, var(--color-primary) 11%, transparent);
     /* Font size and fonts are limited to what README「ポップアップ・サイドパネル・タブ版のメモ欄」 records as checked; sizes outside it are clamped. */
-    --note-font-size: 15px; --note-rows: 16; --note-pad: 10px; --note-border: 1px; --note-chrome: 120px;
+    --note-font-size: 15px; --note-rows: 16; --note-pad: 10px; --note-border: 1px; --note-chrome: 200px;
     --rule-top: calc((1lh + 1em) / 2 + .14em);
     width: 100%; min-width: 0;
     /* No resize grip: a dragged height is written inline and would stop the sheet from growing with the note. */
     resize: none;
     field-sizing: content;
     min-height: calc(var(--note-rows) * 1lh + 2 * (var(--note-pad) + var(--note-border)));
-    /* Past its cap the sheet scrolls inside; the cap also leaves room in the window for the heading above and the Save row
-       below, so the whole sheet and its button fit on screen together. A window too short for that keeps the 16-line minimum. */
+    /* Past its cap the sheet scrolls inside; the cap also leaves room in the window for the page header and note heading above
+       and the Save row below, so on opening the whole sheet and its button fit on screen together. A window too short for that
+       keeps the 16-line minimum. */
     max-height: min(calc(40lh + 2 * (var(--note-pad) + var(--note-border))), calc(100dvh - var(--note-chrome)));
     padding: var(--note-pad) 24px; border: var(--note-border) solid var(--color-base-300); border-radius: 16px;
     background-color: var(--color-base-100);
     background-image: repeating-linear-gradient(to bottom, transparent 0 var(--rule-top), var(--rule) var(--rule-top) calc(var(--rule-top) + 1px), transparent calc(var(--rule-top) + 1px) 1lh);
-    background-position: 0 var(--note-pad); background-attachment: local;
+    /* One copy of the rules, offset by the padding: a repeat would wrap the last rule into the top padding at some heights. */
+    background-position: 0 var(--note-pad); background-repeat: no-repeat; background-attachment: local;
     box-shadow: 0 1px 2px color-mix(in oklch, var(--ui-shadow) 6%, transparent), 0 16px 36px color-mix(in oklch, var(--ui-shadow) 8%, transparent);
     /* The line height is a ratio of the font size (28px at 15px), so a larger font keeps room for the rule under its glyphs. */
     font-size: clamp(12px, var(--note-font-size), 28px); line-height: calc(28 / 15); caret-color: var(--color-primary);
@@ -103,8 +105,8 @@
     .tab-note-actions, .tab-note-submit { flex-direction: column; align-items: stretch; }
     .tab-note-submit { gap: 8px; margin-inline-start: 0; }
     .tab-note-submit > p { order: 1; text-align: start; }
-    /* The stacked actions are taller (hint, button, result), so the sheet's cap leaves them more room. */
-    .tab-editor { --note-chrome: 180px; }
+    /* The header can wrap and the stacked actions are taller (hint, button, result), so the sheet's cap leaves them more room. */
+    .tab-editor { --note-chrome: 250px; }
   }
 }
 /* @sample-end */
