@@ -12,7 +12,7 @@ src/ui/
 ├── entrypoints/
 │   ├── popup.tsx                 CSS 読み込み・DI・render
 │   ├── options.tsx               設定画面の起動と表示方式ごとの文言
-│   └── welcome.tsx               インストール時の案内ページ（サンプル。両方式で共通）
+│   └── welcome.tsx               インストール時の案内ページ（サンプル。全方式で共通）
 ├── screens/popup/
 │   ├── popup.tsx                 画面の枠。テーマの反映と、配置された機能の部品の表示
 │   ├── note.tsx / page.tsx       サンプルの部品（メモと REST、ページ取得）
@@ -132,7 +132,7 @@ CSS の検出範囲は `@source "../"` で `src/ui` に限定しています。
 2. `theme.css` の色を変えます。テーマ名（`notebook`・`notebook-dark`）とトークンの名前は変えません。設定の切り替えが名前で指定するためです。
 3. `colors.ts` を `theme.css` に合わせます（ページ上の通知は拡張の CSS を読めないため、色を別に持ちます）。
 4. `icons/` をその配色のアイコンにします（[アイコンの差し替え](icons.md)）。
-5. `package.json` の `palette` を変えて `pnpm run check` と `pnpm run check:sidepanel` を実行し、両テーマで見た目を確認します。
+5. `package.json` の `palette` を変えて `pnpm run check`・`pnpm run check:sidepanel`・`pnpm run check:tab` を実行し、両テーマで見た目を確認します。
 
 ## テーマを変更する
 
@@ -163,7 +163,7 @@ CSS の検出範囲は `@source "../"` で `src/ui` に限定しています。
 初期幅が 202 CSS px のプレビューでも文書幅が 384 px になることを確認します。
 さらに文書幅を検証用に 202 / 320 / 384 px に変更し、DPR 1 / 2 と基準文字サイズ 16 / 24 / 32 px で
 横にはみ出さず操作できることを確認します。これは Chrome 本体のズーム設定や拡張 popup の実測とは区別します。
-拡張の権限や API の実通信は Chrome にビルド済み `dist/popup/` または `dist/sidepanel/` を読み込んで確認してください。
+拡張の権限や API の実通信は Chrome にビルド済み `dist/popup/`・`dist/sidepanel/`・`dist/tab/` のいずれかを読み込んで確認してください。
 
 - [daisyUI の Vite 導入手順](https://daisyui.com/docs/install/vite/)
 - [daisyUI のテーマ](https://daisyui.com/docs/themes/)
@@ -191,3 +191,13 @@ CSS は `ui/styles/sidepanel.css` を入口とし、ポップアップの HTML�
 設定画面のコンポーネントは共有しますが、サイドパネル版は `sidepanel-options.html` と専用起動点・CSS を持ちます。
 表示確認リンクと説明は `OptionsVariant` の props として起動点から渡し、ポップアップ版の設定画面には影響させません。
 権限処理とビルド方法は [サイドパネルガイド](sidepanel.md) を参照してください。
+
+## タブ版の独立した画面
+
+`tab.html` → `ui/entrypoints/tab.tsx` → `ui/screens/tab/` の専用経路です。
+CSS は `ui/styles/tab.css` を入口とし、ほかの方式の HTML・CSS・画面処理を import しません。
+画面の枠（`tab.tsx`）は、主役の部品を `main` で、補助の部品を子要素で受け取り、広い列と幅 340px の列に並べます。
+幅 900px 以下では 1 列にし、主役の部品を先に置きます。どちらかしかないときは 1 列で表示します。
+
+設定画面のコンポーネントは共有しますが、タブ版は `tab-options.html` と専用起動点・CSS を持ちます。
+開き方と取得元のタブの扱いは [タブ版ガイド](tab.md) を参照してください。

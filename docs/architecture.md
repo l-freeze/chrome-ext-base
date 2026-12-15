@@ -304,6 +304,14 @@ gateway はタブ URL と Chrome の権限応答を検証し、タブ変更・�
 
 ビルドの差分、UI の分離、権限の理由は [サイドパネルガイド](sidepanel.md) に記載しています。
 
+## タブ版の境界
+
+`composition/tab.ts` は設定と、`composition/notes.ts`・`composition/page.ts` の組み立てを集めます。
+ほかの方式の composition や画面を呼ばず、タブ版の UI へ port を注入します。
+ページ取得の対象は、worker が画面の URL に入れた取得元のタブ（ツールバーのボタンを押したタブ）です。
+URL の値は composition で数字だけを受け付け、そのタブを読む gateway を選びます。画面は取得元の有無だけを受け取ります。
+ビルドの差分と権限の理由は [タブ版ガイド](tab.md) に記載しています。
+
 ## service worker の境界
 
 worker は画面と同じ features を使う、もう一つの入口です。`composition/worker.ts` が router・共有のバッジと、メニュー・ショートカット・アラーム・インストール時の処理の一覧を作り、

@@ -1,6 +1,6 @@
 # service worker・メッセージ通信・メニュー・ショートカット・アラーム
 
-ポップアップ版とサイドパネル版の両方に、同じ処理を登録する service worker を含めています。
+ポップアップ版・サイドパネル版・タブ版のどれにも、同じ処理を登録する service worker を含めています。
 ベースが用意するのは、機能に依存しない受け渡しの仕組みと、機能ごとに処理を登録する場所です。
 新しい処理は「メッセージ・メニュー項目・ショートカット・アラーム・インストール時の処理を定義して composition に登録する」だけで追加でき、
 worker の起動処理そのものを書き換える必要はありません。
@@ -10,7 +10,7 @@ worker の起動処理そのものを書き換える必要はありません。
 | 配置 | 責務 |
 | --- | --- |
 | `background/worker.ts` | `startWorker()`。メッセージの受信口・右クリックメニュー・ショートカット・アラーム・インストール時の処理を登録し、共有のバッジを描き直す |
-| `background/popup.ts` / `background/sidepanel.ts` | 方式ごとの worker の入口。サイドパネル版はパネルの起動設定を追加する |
+| `background/popup.ts` / `background/sidepanel.ts` / `background/tab.ts` | 方式ごとの worker の入口。サイドパネル版はパネルの起動設定、タブ版はツールバーのボタンで画面のタブを開く処理を追加する |
 | `composition/worker.ts` | worker の router・共有のバッジと、メニュー項目・ショートカット・アラーム・インストール時の処理の一覧。各機能の登録関数を呼ぶ |
 | `composition/<機能>.ts` | 機能の組み立てと、worker への登録（例: `composition/notes.ts` の `registerNoteWorker`） |
 | `infrastructure/messaging/` | メッセージの契約・router・client・Chrome の受信口。機能を知らない |
@@ -131,7 +131,7 @@ content script も同じ拡張として届くため、ページ由来の値は�
 - 項目はインストール・更新・拡張の再読み込み時（`runtime.onInstalled`）に作り直します。Chrome が項目を保存するため、
   worker が再起動しても作り直す必要はありません。
 - クリックは最上位で登録した `contextMenus.onClicked` が受け取り、ID で項目に振り分けます。
-- `contextMenus` 権限を両方式の manifest に含めています。
+- `contextMenus` 権限をどの方式の manifest にも含めています。
 - クリック情報のうち `selectionText` や `pageUrl` はページ由来の値です。表示や保存の前に、処理側で検証してください。
 - worker には画面がないため、処理の失敗は `composition/worker.ts` の `report` でログに出ます。
   利用者への結果は、下のバッジとページ上の通知で示します。
@@ -157,7 +157,7 @@ worker.commands.push({
 ```
 
 - `_execute_action` はベースの宣言で、ツールバーのボタンを押したのと同じ動作をします（ポップアップ版はポップアップを開きます。
-  サイドパネル版はパネルを開く設定に従います。実際のキー操作は未検証です）。処理の登録は不要で、`commands.onCommand` には届きません。
+  サイドパネル版はパネルを開く設定に従い、タブ版は `action.onClicked` に届いて画面のタブを開きます。実際のキー操作は未検証です）。処理の登録は不要で、`commands.onCommand` には届きません。
 - キーを押すと、そのタブに `activeTab` が付きます。`activeTab` 権限があれば、host permission なしでそのタブに `executeScript` できます。
 - `suggested_key` は既定の割り当てで、他の拡張と衝突すると割り当てられません。利用者は `chrome://extensions/shortcuts` で変更できます。
   `suggested_key` を指定できるのは 4 つまでです（`_execute_action` を含む）。

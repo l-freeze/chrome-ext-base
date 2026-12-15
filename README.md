@@ -7,8 +7,8 @@ TypeScript + Vite + Vitest、SolidJS 2.0 と daisyUI 5 + Tailwind CSS 4 で構�
 service worker へのメッセージ通信、右クリックメニュー、キーボードショートカット、アラーム（定期実行）、ツールバーのバッジ、
 インストール時の案内ページ、ページに注入する content script、
 ページの CSS から隔離した通知の表示（Shadow DOM）、設定の書き出し・読み込み、日本語・英語の表示切り替え（`chrome.i18n`）も備えています。
-既定はポップアップ版です。独立した HTML・CSS を持つサイドパネル版も選んでビルドできます。
-ビルドと実機での使い方は [サイドパネルガイド](docs/sidepanel.md) を参照してください。
+既定はポップアップ版です。独立した HTML・CSS を持つサイドパネル版とタブ版も選んでビルドできます。配布する拡張は 1 つの方式だけです。
+ビルドと実機での使い方は [サイドパネルガイド](docs/sidepanel.md)・[タブ版ガイド](docs/tab.md) を参照してください。
 
 このベースから自分の拡張を作る手順と注意点は、[このベースから拡張を作る](docs/new-extension.md) にまとめています。
 
@@ -23,6 +23,7 @@ service worker へのメッセージ通信、右クリックメニュー、キ�
 | --- | --- | --- |
 | ポップアップ | ![紫・ポップアップ・ライト](docs/screenshots/purple/popup-light-ja.png) | ![紫・ポップアップ・ダーク](docs/screenshots/purple/popup-dark-ja.png) |
 | サイドパネル | ![紫・サイドパネル・ライト](docs/screenshots/purple/sidepanel-light-ja.png) | ![紫・サイドパネル・ダーク](docs/screenshots/purple/sidepanel-dark-ja.png) |
+| タブ | ![紫・タブ・ライト](docs/screenshots/purple/tab-light-ja.png) | ![紫・タブ・ダーク](docs/screenshots/purple/tab-dark-ja.png) |
 | 設定画面 | ![紫・設定画面・ライト](docs/screenshots/purple/options-light-ja.png) | ![紫・設定画面・ダーク](docs/screenshots/purple/options-dark-ja.png) |
 | 案内ページ | ![紫・案内ページ・ライト](docs/screenshots/purple/welcome-light-ja.png) | ![紫・案内ページ・ダーク](docs/screenshots/purple/welcome-dark-ja.png) |
 
@@ -32,10 +33,12 @@ service worker へのメッセージ通信、右クリックメニュー、キ�
 | --- | --- | --- |
 | ポップアップ | ![コーヒー・ポップアップ・ライト](docs/screenshots/coffee/popup-light-ja.png) | ![コーヒー・ポップアップ・ダーク](docs/screenshots/coffee/popup-dark-ja.png) |
 | サイドパネル | ![コーヒー・サイドパネル・ライト](docs/screenshots/coffee/sidepanel-light-ja.png) | ![コーヒー・サイドパネル・ダーク](docs/screenshots/coffee/sidepanel-dark-ja.png) |
+| タブ | ![コーヒー・タブ・ライト](docs/screenshots/coffee/tab-light-ja.png) | ![コーヒー・タブ・ダーク](docs/screenshots/coffee/tab-dark-ja.png) |
 | 設定画面 | ![コーヒー・設定画面・ライト](docs/screenshots/coffee/options-light-ja.png) | ![コーヒー・設定画面・ダーク](docs/screenshots/coffee/options-dark-ja.png) |
 | 案内ページ | ![コーヒー・案内ページ・ライト](docs/screenshots/coffee/welcome-light-ja.png) | ![コーヒー・案内ページ・ダーク](docs/screenshots/coffee/welcome-dark-ja.png) |
 
 - サイドパネルはページを操作しながら使うため、縦長の画面に合わせています。
+- タブ版はブラウザのタブいっぱいに開くため、メモを広い列に、ページ取得と新着を狭い列に並べています。上の画像は取得元のページがない状態（設定画面のリンクなどから開いたとき）です。
 - 上の画像は日本語の表示です。Chrome の表示言語が日本語以外のときは英語で表示します。
   英語表示の画像は各配色のフォルダーの `-en` で終わるファイルです（例: [紫のポップアップ](docs/screenshots/purple/popup-light-en.png)、
   [コーヒーのポップアップ](docs/screenshots/coffee/popup-light-en.png)）。
@@ -68,19 +71,24 @@ pnpm run check
 | --- | --- |
 | `pnpm run dev` | UI プレビューと HMR |
 | `pnpm run dev:sidepanel` | サイドパネル UI のプレビュー |
+| `pnpm run dev:tab` | タブ版 UI のプレビュー |
 | `pnpm run dev:extension` | 拡張用の監視ビルド |
 | `pnpm run dev:extension:sidepanel` | サイドパネル版の監視ビルド |
+| `pnpm run dev:extension:tab` | タブ版の監視ビルド |
 | `pnpm run typecheck` | ブラウザコード・テスト・ビルド設定の型チェック |
 | `pnpm test` | 共通基盤の Input / Output 契約テスト（ビルド不要） |
 | `pnpm run test:watch` | テストの監視実行 |
 | `pnpm run build` / `pnpm run build:popup` | 型チェックと `dist/popup/` 生成 |
 | `pnpm run build:sidepanel` | 型チェックと `dist/sidepanel/` 生成 |
-| `pnpm run release` / `pnpm run release:sidepanel` | 公開用ビルド。ソースマップなしで `release/<方式>/` に出力し、配布物の確認後に `release/<name>-<方式>-<version>.zip` を作る |
+| `pnpm run build:tab` | 型チェックと `dist/tab/` 生成 |
+| `pnpm run release` / `release:sidepanel` / `release:tab` | 公開用ビルド。ソースマップなしで `release/<方式>/` に出力し、配布物の確認後に `release/<name>-<方式>-<version>.zip` を作る |
 | `pnpm run test:extension` | ビルド済みポップアップ版の構成確認 |
 | `pnpm run test:extension:sidepanel` | ビルド済みサイドパネル版の構成確認 |
+| `pnpm run test:extension:tab` | ビルド済みタブ版の構成確認 |
 | `pnpm run check` | 契約テスト・型チェック・ビルド・配布物の構成確認 |
 | `pnpm run check:sidepanel` | 同じ検証をサイドパネル版で実行 |
-| `pnpm run test:e2e` | 両方式をビルドし、Chromium に拡張として読み込んで操作する E2E テスト（任意実行） |
+| `pnpm run check:tab` | 同じ検証をタブ版で実行 |
+| `pnpm run test:e2e` | 全方式をビルドし、Chromium に拡張として読み込んで操作する E2E テスト（任意実行） |
 
 <!-- @sample-begin -->
 サンプル用のコマンドです。`pnpm run samples:remove` で一緒に削除されます。
@@ -129,6 +137,7 @@ Node.js 26 と pnpm を準備済みのクラウド環境でも、セットアッ
 pnpm run samples:remove
 pnpm run check
 pnpm run check:sidepanel
+pnpm run check:tab
 ```
 
 テーマを切り替えられる空の画面、何も登録していない service worker、ベースのテストが残ります。
@@ -140,8 +149,8 @@ pnpm run check:sidepanel
 
 | 用途 | コマンド | 出力 | ソースマップ |
 | --- | --- | --- | --- |
-| 開発・動作確認 | `pnpm run build` / `build:sidepanel` | `dist/<方式>/` | あり（調査用） |
-| Chrome Web Store への提出 | `pnpm run release` / `release:sidepanel` | `release/<方式>/` と ZIP | なし |
+| 開発・動作確認 | `pnpm run build` / `build:sidepanel` / `build:tab` | `dist/<方式>/` | あり（調査用） |
+| Chrome Web Store への提出 | `pnpm run release` / `release:sidepanel` / `release:tab` | `release/<方式>/` と ZIP | なし |
 
 公開用ビルドは、必須テスト・型チェックの後にビルドし、ソースマップが残っていないことと配布物の構成を確認してから ZIP にします。
 ZIP は日時を固定して作るため、同じ内容なら同じファイルになります。ストアへのアップロードは手動です。
@@ -159,7 +168,7 @@ ZIP は日時を固定して作るため、同じ内容なら同じファイル�
 | `purple` | 紫（既定。項目がないときもこれ） |
 | `coffee` | コーヒー |
 
-- 変えたら、いつもどおり `pnpm run build` / `build:sidepanel`、公開用は `pnpm run release` / `release:sidepanel` を実行します。
+- 変えたら、いつもどおり `pnpm run build` / `build:sidepanel` / `build:tab`、公開用は `pnpm run release` / `release:sidepanel` / `release:tab` を実行します。
   コマンドに配色の指定はありません。どのビルドも `package.json` の値を使うため、CI でも同じ配色になります。
 - 選ばなかった配色の CSS・色・アイコンは配布物に含まれません。`pnpm run check` の配布物テストが、選んだ配色だけが出力されていることを確認します。
 - 存在しない名前を書くとビルドが止まり、選べる名前を表示します。
@@ -174,7 +183,7 @@ ZIP を展開し、以下の Chrome 手順で `dist/popup/` の代わりに展�
 手元でビルドせずに、サンプルを実際の拡張として確認できます。
 
 PR・`master` 更新・`v*` タグ・手動実行で、必須テストからビルドまでを検証して ZIP を生成します。
-既定はポップアップです。手動実行で `variant: sidepanel` を選ぶとサイドパネル版の ZIP を生成します。
+既定はポップアップです。手動実行で `variant: sidepanel` / `tab` を選ぶと、サイドパネル版・タブ版の ZIP を生成します。
 操作方法と保存期間は [Actions ガイド](docs/ci.md) を参照してください。
 
 ## Chrome で実行
@@ -258,7 +267,7 @@ API は公開サンプルでデータが変更される可能性があります�
 `pnpm run dev` で UI をプレビューできます。プレビューでは `localStorage` を使い、
 拡張では `chrome.storage.local` を使います。保存データは共有しません。
 プレビューから実 API を呼ぶ場合は通常のブラウザの CORS 制約を受けます。
-拡張の権限や CSP は、ビルドした `dist/popup/` または `dist/sidepanel/` を Chrome に読み込んで確認してください。
+拡張の権限や CSP は、ビルドした `dist/popup/`・`dist/sidepanel/`・`dist/tab/` のいずれかを Chrome に読み込んで確認してください。
 
 UI の責務分離とテーマの変更方法は [UI ガイド](docs/ui.md) を参照してください。
 daisyUI に必須のフォルダー構成はなく、一般的な責務分離をこの拡張に合わせています。
@@ -274,7 +283,7 @@ Chrome に読み込んで DevTools のコンソールを見ます。警告には
 NODE_ENV=development pnpm exec vite build --mode popup
 ```
 
-サイドパネルは `--mode sidepanel` です。出力先は通常のビルドと同じ `dist/` です。
+サイドパネルは `--mode sidepanel`、タブ版は `--mode tab` です。出力先は通常のビルドと同じ `dist/` です。
 
 `solid-js` に同梱されたエージェント向けの文書は次のものを案内していますが、このリポジトリには入れていません。
 
@@ -285,14 +294,14 @@ NODE_ENV=development pnpm exec vite build --mode popup
   必要なときは上のコマンドで手元で作ります。
 
 <!-- @sample-begin -->
-### ポップアップとサイドパネルのメモ欄
+### ポップアップ・サイドパネル・タブ版のメモ欄
 
-ポップアップとサイドパネルのメモ欄は、罫線入りの紙として表示します。紙の高さと罫線の位置は行の高さと文字サイズから計算するので、
+ポップアップ・サイドパネル・タブ版のメモ欄は、罫線入りの紙として表示します。紙の高さと罫線の位置は行の高さと文字サイズから計算するので、
 次の範囲なら文字サイズや書体を変えても行と罫線がずれず、罫線が文字に重なりません。範囲は実際に表示して確かめたものです。
 
-- 文字サイズ: `popup.css` の `.note-editor`、`sidepanel.css` の `.panel-editor` にある `--note-font-size`（既定 15px）で変えます。12〜28px の範囲で、範囲外の値は 12px か 28px に丸めます。
+- 文字サイズ: `popup.css` の `.note-editor`、`sidepanel.css` の `.panel-editor`、`tab.css` の `.tab-editor` にある `--note-font-size`（既定 15px）で変えます。12〜28px の範囲で、範囲外の値は 12px か 28px に丸めます。
 - 行の高さ: 文字サイズの 28/15 倍です（15px で 28px）。固定の値に変えないでください。文字サイズに近い値にすると、罫線が次の行の文字に接します。
-- 行数: 同じ場所の `--note-rows`（既定はポップアップ 6 行、サイドパネル 8 行）で変えます。
+- 行数: 同じ場所の `--note-rows`（既定はポップアップ 6 行、サイドパネル 8 行、タブ版 16 行）で変えます。
 - 書体: 確かめたのは Inter と Noto Sans JP（既定）、IPAGothic、WenQuanYi Zen Hei、DejaVu Serif、Liberation Serif、JetBrains Mono、Unifont-JP です。
   ほかの書体に変えるときは、和文・英大文字・英小文字（g や j など下に伸びる字）を入力した画面キャプチャーで、罫線が文字に重ならないことを確かめてください。
 <!-- @sample-end -->
@@ -342,13 +351,13 @@ controller は inbound adapter、gateway は outbound adapter に相当します
 保存 Input / 読み出し Output のバリデーターは両方必須です。片方だけでは初期化できません。
 既存のメモ文字列は引き続き読み出せます。未保存は空メモ、破損データはエラーとして扱います。
 API とストレージの実装は、機能ごとの `src/composition/notes.ts` / `page.ts` で差し替えられます。
-入口ごとの `composition/popup.ts` / `sidepanel.ts` / `worker.ts` は、`composition/environment.ts` で実行環境（保存先・変更通知・ロック）を
+入口ごとの `composition/popup.ts` / `sidepanel.ts` / `tab.ts` / `worker.ts` は、`composition/environment.ts` で実行環境（保存先・変更通知・ロック）を
 1 回だけ作り、それを各機能の組み立てに渡して集めるだけです。
 
 依存関係は `pnpm-lock.yaml` で固定しています。
 バージョンは `package.json` の `version` だけで管理し、ビルドが manifest に書き込みます（`pnpm version patch` などで更新できます）。
 Chrome の形式（0〜65535 の整数を 1〜4 個、`.` 区切り）でない値はビルドを止めます。
-ページへの関数注入をサンプルに含めています。両方式の service worker は、メッセージの処理と右クリックメニューを登録します。
+ページへの関数注入をサンプルに含めています。どの方式の service worker も、メッセージの処理と右クリックメニューを登録します。
 独自のバックグラウンド処理は、機能の composition でメッセージやメニュー項目を登録し、`composition/worker.ts` から呼んで追加します。
 worker の制約と追加の手順は [service worker ガイド](docs/worker.md)、文言の追加は [多言語化ガイド](docs/i18n.md) を参照してください。
 
