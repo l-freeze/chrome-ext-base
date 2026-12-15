@@ -675,7 +675,7 @@
     "message": "Loading note…"
   },
   "tabNoteReady": {
-    "message": "Saved in this browser."
+    "message": "Saves to this browser."
   },
   "tabNoteSaved": {
     "message": "Saved."

@@ -1,7 +1,8 @@
 @layer utilities {
   .tab-page { min-height: 100dvh; color: var(--color-base-content); }
   /* A full browser tab: the note takes the wide column, the supporting sections a narrow one beside it. */
-  .tab-shell { width: 100%; max-width: 1180px; min-width: 0; margin-inline: auto; padding: 28px 32px 32px; display: grid; gap: 28px; }
+  /* 1040px keeps the note sheet near 75 Latin (about 37 Japanese) characters per line beside the 340px column. */
+  .tab-shell { width: 100%; max-width: 1040px; min-width: 0; margin-inline: auto; padding: 28px 32px 32px; display: grid; gap: 28px; }
   /* Japanese wraps at phrase boundaries instead of mid-word; the note itself keeps normal wrapping for editing. */
   .tab-shell { word-break: auto-phrase; }
   .tab-header, .tab-brand, .tab-section-heading { display: flex; align-items: center; gap: 12px; }
@@ -29,9 +30,9 @@
   .tab-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; padding-top: 16px; border-top: 1px solid var(--color-base-300); color: var(--ui-muted); font-size: 12px; line-height: 1.8; }
   .tab-shell [data-error="true"] { color: var(--color-error); }
   /* A narrow window stacks the columns: the note first, then the supporting sections. */
-  /* Stacked, the content keeps a readable measure (about 720px) instead of running the full window width. */
+  /* Stacked, the content keeps the same readable measure (about 620px) instead of running the full window width. */
   @media (max-width: 900px) {
-    .tab-shell { max-width: 760px; padding: 20px 20px 24px; gap: 20px; }
+    .tab-shell { max-width: 660px; padding: 20px 20px 24px; gap: 20px; }
     .tab-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   }
   @media (max-width: 420px) {
@@ -63,7 +64,9 @@
     /* Font size and fonts are limited to what README「ポップアップ・サイドパネル・タブ版のメモ欄」 records as checked; sizes outside it are clamped. */
     --note-font-size: 15px; --note-rows: 16; --note-pad: 10px; --note-border: 1px;
     --rule-top: calc((1lh + 1em) / 2 + .14em);
-    width: 100%; min-width: 0; resize: vertical;
+    width: 100%; min-width: 0;
+    /* No resize grip: a dragged height is written inline and would stop the sheet from growing with the note. */
+    resize: none;
     field-sizing: content;
     min-height: calc(var(--note-rows) * 1lh + 2 * (var(--note-pad) + var(--note-border)));
     max-height: calc(40lh + 2 * (var(--note-pad) + var(--note-border)));
@@ -77,18 +80,12 @@
   }
   .tab-editor { word-break: normal; }
   .tab-editor::placeholder { color: var(--ui-muted); opacity: .85; }
-  /* The scrollbar takes the grip's muted tone on the sheet's own color, so it reads as part of the sheet. */
+  /* The scrollbar takes a muted tone on the sheet's own color, so it reads as part of the sheet. */
   .tab-editor { scrollbar-color: color-mix(in oklch, var(--ui-muted) 55%, transparent) var(--color-base-100); }
   .tab-editor:disabled { scrollbar-color: color-mix(in oklch, var(--ui-muted) 55%, transparent) var(--ui-paper); }
   .tab-editor::selection { background: color-mix(in oklch, var(--color-primary) 24%, transparent); }
   .tab-editor:focus { outline: 2px solid var(--color-primary); outline-offset: 0; background-color: var(--color-base-100); }
   .tab-editor:disabled { color: var(--ui-muted); background-color: var(--ui-paper); border-color: var(--color-base-300); }
-  /* The resize grip, drawn from the palette and kept inside the rounded corner so the focus ring never meets it. */
-  .tab-editor::-webkit-resizer {
-    /* Two identical strokes, offset by whole CSS pixels that stay whole device pixels at 1x, 1.5x and 2x, so both rasterise alike. */
-    --grip-stroke: linear-gradient(135deg, transparent 0 40%, var(--ui-muted) 40% 60%, transparent 60%);
-    background: var(--grip-stroke) 2px 2px / 6px 6px no-repeat, var(--grip-stroke) 6px 6px / 6px 6px no-repeat;
-  }
   .tab-note-actions .btn { min-width: 120px; }
   .tab-rest { background: var(--ui-coffee); color: var(--ui-coffee-content); border: 1px solid var(--color-base-300); }
   .tab-rest summary { padding: 14px 20px; cursor: pointer; font-size: 13px; font-weight: 650; }
