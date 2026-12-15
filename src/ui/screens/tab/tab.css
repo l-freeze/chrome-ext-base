@@ -43,7 +43,9 @@
   .tab-result h3 { font-size: 14px; font-weight: 650; line-height: 1.6; }
   .tab-result-url { margin-top: 6px; font-size: 11px; color: var(--ui-muted); }
   .tab-result blockquote { margin-top: 14px; border-left: 2px solid var(--color-primary); padding-left: 12px; font-size: 13px; line-height: 1.9; white-space: pre-wrap; max-height: 40dvh; overflow: auto; }
-  .tab-note-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  /* Keyboard hint at the start; the status ends right before the Save button, so a save's result appears beside it. */
+  .tab-note-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+  .tab-note-actions > p + p { flex: 1 1 240px; text-align: end; }
   /* The note is a ruled sheet on the page ground, the same sheet as the popup's and the side panel's, sized for a tab
      (kept separate: the entries share no screen CSS). The height is whole lines and each rule sits just under the glyphs
      of its line ((1lh + 1em) / 2 is the bottom of the em box centred in the line, and the gap below it grows with the font),
@@ -82,18 +84,18 @@
     --grip-stroke: linear-gradient(135deg, transparent 0 40%, var(--ui-muted) 40% 60%, transparent 60%);
     background: var(--grip-stroke) 2px 2px / 6px 6px no-repeat, var(--grip-stroke) 6px 6px / 6px 6px no-repeat;
   }
-  .tab-note-actions .btn { min-width: 120px; margin-left: auto; }
+  .tab-note-actions .btn { min-width: 120px; }
   .tab-rest { background: var(--ui-coffee); color: var(--ui-coffee-content); border: 1px solid var(--color-base-300); }
   .tab-rest summary { padding: 14px 20px; cursor: pointer; font-size: 13px; font-weight: 650; }
   .tab-rest .card-body { padding-top: 0; }
-  .tab-main .tab-rest { margin-top: 8px; }
   .tab-arrivals-count { margin-left: 6px; vertical-align: 1px; border: 0; color: var(--color-success-content); background: var(--color-success); }
   .tab-arrivals-list { display: grid; gap: 4px; padding-left: 18px; list-style: disc; font-size: 13px; line-height: 1.7; }
   .tab-arrivals-time { font-size: 11px; opacity: .75; }
   @media (max-width: 420px) {
     .tab-editor { padding-inline: 16px; }
-    .tab-note-actions { align-items: stretch; }
-    .tab-note-actions .btn { width: 100%; }
+    /* Narrow: hint, then a full-width Save button, then its result directly under it. */
+    .tab-note-actions { flex-direction: column; align-items: stretch; }
+    .tab-note-actions > p + p { order: 1; flex-basis: auto; text-align: start; }
   }
 }
 /* @sample-end */

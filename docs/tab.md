@@ -64,7 +64,7 @@ worker はアイコンを押したタブの ID を、画面の URL（`tab.html?s
 | 配置 | 責務 |
 | --- | --- |
 | `tab.html` / `ui/entrypoints/tab.tsx` | タブ版の画面の起動 |
-| `ui/screens/tab/` | 専用の画面の枠（`tab.tsx`）、サンプルの部品（`note.tsx`・`page.tsx`・`arrivals.tsx`）、CSS |
+| `ui/screens/tab/` | 専用の画面の枠（`tab.tsx`）、サンプルの部品（`note.tsx` のメモと REST サンプル、`page.tsx`・`arrivals.tsx`）、CSS |
 | `ui/styles/tab.css` | ほかの方式の CSS を読まない独立した CSS 入口 |
 | `tab-options.html` / `ui/entrypoints/tab-options.tsx` | 共有の設定画面にタブ版用の文言・リンクを渡す入口 |
 | `ui/styles/tab-options.css` | 設定画面の CSS。ほかの方式の画面の CSS は含めない |
@@ -72,7 +72,8 @@ worker はアイコンを押したタブの ID を、画面の URL（`tab.html?s
 | `composition/page.ts` の `createTabPage` | 画面の URL から取得元のタブ ID を読み、そのタブを読む gateway を選ぶ（サンプル） |
 | `background/tab.ts` | 共通の worker 処理の登録と、ツールバー操作で画面のタブを開く処理 |
 
-画面の枠は、主役の部品（メモ）を `main` で、補助の部品（ページ取得・新着）を子要素で受け取り、広い列と狭い列に並べます。
+画面の枠は、主役の部品（メモ）を `main` で、補助の部品（ページ取得・新着・REST サンプル）を子要素で受け取り、広い列と狭い列に並べます。
+メモと REST サンプルは同じメモを操作するので、`createNoteSections()` で一緒に作って状態を共有します。保存や取り込みの結果は、押したボタンのそばに表示します。
 幅 900px 以下では 1 列にし、メモを先に置きます。
 ページ取得は画面から直接行い、worker を経由しません。worker の詳細は [service worker ガイド](worker.md) を参照してください。
 

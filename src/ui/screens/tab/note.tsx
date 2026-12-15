@@ -1,5 +1,7 @@
-// Sample section: the note editor, the REST import, and following notes saved elsewhere.
-import { createSignal, onSettled } from "solid-js";
+// Sample sections: the note editor, the REST import, and following notes saved elsewhere.
+// The editor takes the wide column and the REST import sits with the side sections, but both act on the
+// same note, so they are created together and share its state (busy, status, text).
+import { createSignal, onSettled, Show } from "solid-js";
 import type { NoteActions, NoteChanges, NoteReminderDismissal } from "../../../features/notes/ports";
 import { MAX_NOTE_LENGTH } from "../../../features/notes/note";
 import type { ImportFailure, Note } from "../../../features/notes/note";
@@ -13,44 +15,20 @@ const importFailures: Record<ImportFailure, MessageKey> = {
   network: "importFailedNetwork", timeout: "importFailedTimeout", server: "importFailedServer", response: "importFailedResponse",
 };
 
-export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChanges; reminder: NoteReminderDismissal }) {
-  const { t, language } = useI18n();
-  const formatter = new Intl.NumberFormat(language);
-  let form!: HTMLFormElement;
+export function createNoteSections(props: { notes: NoteActions; noteChanges: NoteChanges; reminder: NoteReminderDismissal }) {
   let disposed = false;
   let noteReady = false;
   const [text, setText] = createSignal("");
   const [savedText, setSavedText] = createSignal("");
   const [busy, setBusy] = createSignal(true);
   const [status, setStatus] = createSignal(message("tabNoteLoading"));
-  const count = () => t("noteCount", formatter.format(text().length), formatter.format(MAX_NOTE_LENGTH));
+  // Which control the current status answers. An import's result is shown and announced beside the import button.
+  const [origin, setOrigin] = createSignal<"note" | "import">("note");
+  const show = (value: ReturnType<typeof message>) => { setOrigin("note"); setStatus(value); };
 
-  onSettled(() => {
-    // Opening the note counts as looking at it again.
-    void props.reminder.dismissReminder(undefined).catch(() => {});
-    // Notes saved elsewhere (another screen, the context menu) replace the view, never an unsaved draft.
-    const stop = connectLive(() => props.notes.loadNote(undefined), (value, error) => props.noteChanges.subscribe(value, error), (value, changed) => {
-      if (!noteReady) {
-        noteReady = true;
-        setText(value.text); setSavedText(value.text); setBusy(false); setStatus(message("tabNoteReady"));
-        return;
-      }
-      if (!changed || busy() || value.text === savedText()) return;
-      if (text() !== savedText()) {
-        setSavedText(value.text);
-        setStatus(message("noteRemoteDraftKept"));
-        return;
-      }
-      setText(value.text); setSavedText(value.text); setStatus(message("noteRemoteApplied"));
-    }, () => {
-      setStatus(message(noteReady ? "noteStoredReadFailed" : "tabNoteLoadFailed", true));
-    });
-    return () => { disposed = true; stop(); };
-  });
-
-  async function perform(operation: () => Promise<Note>, failure: (error: unknown) => MessageKey = () => "tabNoteSaveFailed") {
+  async function perform(operation: () => Promise<Note>, failure: (error: unknown) => MessageKey = () => "tabNoteSaveFailed", from: "note" | "import" = "note") {
     if (busy()) return;
-    setBusy(true); setStatus(message("statusSaving"));
+    setBusy(true); setOrigin(from); setStatus(message("statusSaving"));
     try {
       const value = await operation();
       if (disposed) return;
@@ -59,8 +37,36 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
     finally { if (!disposed) setBusy(false); }
   }
 
-  return (
-    <>
+  function NoteSection() {
+    const { t, language } = useI18n();
+    const formatter = new Intl.NumberFormat(language);
+    let form!: HTMLFormElement;
+    const count = () => t("noteCount", formatter.format(text().length), formatter.format(MAX_NOTE_LENGTH));
+
+    onSettled(() => {
+      // Opening the note counts as looking at it again.
+      void props.reminder.dismissReminder(undefined).catch(() => {});
+      // Notes saved elsewhere (another screen, the context menu) replace the view, never an unsaved draft.
+      const stop = connectLive(() => props.notes.loadNote(undefined), (value, error) => props.noteChanges.subscribe(value, error), (value, changed) => {
+        if (!noteReady) {
+          noteReady = true;
+          setText(value.text); setSavedText(value.text); setBusy(false); show(message("tabNoteReady"));
+          return;
+        }
+        if (!changed || busy() || value.text === savedText()) return;
+        if (text() !== savedText()) {
+          setSavedText(value.text);
+          show(message("noteRemoteDraftKept"));
+          return;
+        }
+        setText(value.text); setSavedText(value.text); show(message("noteRemoteApplied"));
+      }, () => {
+        show(message(noteReady ? "noteStoredReadFailed" : "tabNoteLoadFailed", true));
+      });
+      return () => { disposed = true; stop(); };
+    });
+
+    return (
       <section class="card tab-card tab-note-card" aria-labelledby="tab-note-title">
         <form ref={form} class="card-body" aria-busy={busy() ? "true" : "false"} onSubmit={(event) => {
           event.preventDefault();
@@ -74,24 +80,38 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
               // A setter's value reads back only after the next flush, so compare the typed text itself.
               const value = event.currentTarget.value;
               setText(value);
-              setStatus(message(value === savedText() ? "tabNoteClean" : "unsavedChanges"));
+              show(message(value === savedText() ? "tabNoteClean" : "unsavedChanges"));
             }}
             onKeyDown={(event) => {
               if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && !event.isComposing) { event.preventDefault(); if (!busy()) form.requestSubmit(); }
             }} />
-          <div class="tab-note-actions"><p id="tab-note-help" class="tab-description">{t("tabKeyboardHint")}</p><button type="submit" class="btn btn-primary" disabled={busy()}>{t("noteSave")}</button></div>
-          <Status value={status()} />
+          {/* The result of saving sits beside the Save button, where the pointer and the eye already are. */}
+          <div class="tab-note-actions">
+            <p id="tab-note-help" class="tab-description">{t("tabKeyboardHint")}</p>
+            {/* An import's result is shown beside the import button instead; the empty line keeps the row's layout. */}
+            <Show when={origin() === "note"} fallback={<p class="tab-description" />}><Status value={status()} /></Show>
+            <button type="submit" class="btn btn-primary" disabled={busy()}>{t("noteSave")}</button>
+          </div>
         </form>
       </section>
+    );
+  }
 
+  function RestSection() {
+    const { t } = useI18n();
+    return (
       <details class="card tab-rest">
         <summary>{t("tabRestSummary")}</summary>
         <div class="card-body">
           <p class="tab-description">{t("tabRestHelp")}</p>
           <button type="button" class="btn btn-soft" disabled={busy()} onClick={() => void perform(() => props.notes.importNote({ id: 1 }),
-            (error) => error instanceof NoteImportError ? importFailures[error.reason] : "tabNoteSaveFailed")}>{t("importButton")}</button>
+            (error) => error instanceof NoteImportError ? importFailures[error.reason] : "tabNoteSaveFailed", "import")}>{t("importButton")}</button>
+          {/* The import replaces the note, so its result also appears here, next to the button that started it. */}
+          <Show when={origin() === "import"}><Status value={status()} /></Show>
         </div>
       </details>
-    </>
-  );
+    );
+  }
+
+  return { NoteSection, RestSection };
 }
