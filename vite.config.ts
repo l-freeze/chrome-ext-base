@@ -87,10 +87,15 @@ function contentScripts(alias: Record<string, string>): Plugin {
   };
 }
 
+// The display variant: --mode popup (the default), sidepanel, or tab. An extension ships one of them.
+type Variant = "popup" | "sidepanel" | "tab";
+const variantOf = (mode: string): Variant => mode === "sidepanel" || mode === "tab" ? mode : "popup";
+
 export default defineConfig(({ mode }) => {
-  const sidepanel = mode === "sidepanel";
+  const variant = variantOf(mode);
+  const sidepanel = variant === "sidepanel";
   // Verification builds go to dist/; scripts/release.ts overrides outDir and turns off source maps.
-  const outDir = `dist/${sidepanel ? "sidepanel" : "popup"}`;
+  const outDir = `dist/${variant}`;
   let resolvedOutDir = outDir;
   const palette = paletteDir();
   return {
@@ -128,6 +133,13 @@ export default defineConfig(({ mode }) => {
           manifest.side_panel = { default_path: "sidepanel.html" };
           manifest.options_ui = { page: "sidepanel-options.html", open_in_tab: true };
         }
+        if (variant === "tab") {
+          manifest.name = "__MSG_extensionNameTab__";
+          // Keep the toolbar icon; the worker opens tab.html next to the tab where the button was clicked.
+          const { default_popup: _popup, ...action } = manifest.action ?? {};
+          manifest.action = { ...action, default_title: "__MSG_actionTitleTab__" };
+          manifest.options_ui = { page: "tab-options.html", open_in_tab: true };
+        }
         writeFileSync(resolve(resolvedOutDir, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
       },
     }],
@@ -138,11 +150,13 @@ export default defineConfig(({ mode }) => {
       target: "chrome124", sourcemap: true,
       rolldownOptions: {
         input: {
-          ...(sidepanel
-            ? { sidepanel: "sidepanel.html", options: "sidepanel-options.html", worker: "src/background/sidepanel.ts" }
-            : { popup: "index.html", options: "options.html", worker: "src/background/popup.ts" }),
+          ...{
+            popup: { popup: "index.html", options: "options.html", worker: "src/background/popup.ts" },
+            sidepanel: { sidepanel: "sidepanel.html", options: "sidepanel-options.html", worker: "src/background/sidepanel.ts" },
+            tab: { tab: "tab.html", options: "tab-options.html", worker: "src/background/tab.ts" },
+          }[variant],
           // @sample-begin
-          // Opened by the worker on install; the same page serves both variants.
+          // Opened by the worker on install; the same page serves every variant.
           welcome: "welcome.html",
           // @sample-end
         },

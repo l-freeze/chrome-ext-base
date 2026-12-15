@@ -12,7 +12,7 @@ on:
         description: Extension display mode
         type: choice
         default: popup
-        options: [popup, sidepanel]
+        options: [popup, sidepanel, tab]
 
 env:
   EXTENSION_VARIANT: ${{ inputs.variant || 'popup' }}
@@ -56,6 +56,7 @@ jobs:
           case "$EXTENSION_VARIANT" in
             popup) pnpm run check ;;
             sidepanel) pnpm run check:sidepanel ;;
+            tab) pnpm run check:tab ;;
             *) echo "Unknown extension variant" >&2; exit 1 ;;
           esac
 
@@ -98,6 +99,7 @@ jobs:
           case "$EXTENSION_VARIANT" in
             popup) pnpm run release ;;
             sidepanel) pnpm run release:sidepanel ;;
+            tab) pnpm run release:tab ;;
           esac
           name=$(node -p "require('./package.json').name")
           echo "path=release/${name}-${EXTENSION_VARIANT}-${version}.zip" >> "$GITHUB_OUTPUT"

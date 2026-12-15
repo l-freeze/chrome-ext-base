@@ -1,6 +1,6 @@
 // Removes the bundled samples so a derived extension starts from the base only.
 //   node scripts/samples.ts remove [--force]   Edit this checkout in place (refuses uncommitted changes without --force).
-//   node scripts/samples.ts verify             Remove the samples from a temporary copy and run both variants' checks there.
+//   node scripts/samples.ts verify             Remove the samples from a temporary copy and run every variant's checks there.
 //
 // Sample code is either a whole file listed in SAMPLE_PATHS or a region between marker lines in a source,
 // style, config, workflow, or Markdown file. A marker line starts with a comment token followed by
@@ -30,6 +30,10 @@ const SAMPLE_PATHS = [
   "src/ui/screens/sidepanel/page.tsx",
   "src/ui/screens/sidepanel/status.tsx",
   "src/ui/screens/sidepanel/arrivals.tsx",
+  "src/ui/screens/tab/note.tsx",
+  "src/ui/screens/tab/page.tsx",
+  "src/ui/screens/tab/status.tsx",
+  "src/ui/screens/tab/arrivals.tsx",
   "src/ui/screens/welcome",
   "src/ui/entrypoints/welcome.tsx",
   "src/ui/styles/welcome.css",
@@ -168,7 +172,7 @@ if (command === "remove") {
     }
   }
   remove(root);
-  console.log("\nNext: pnpm run check && pnpm run check:sidepanel. Sample passages marked in the docs are gone; review the remaining text that uses the samples as examples.");
+  console.log("\nNext: pnpm run check && pnpm run check:sidepanel && pnpm run check:tab. Sample passages marked in the docs are gone; review the remaining text that uses the samples as examples.");
 } else if (command === "verify") {
   const copy = mkdtempSync(join(tmpdir(), "chrome-ext-base-without-samples-"));
   for (const path of sourceFiles()) {
@@ -182,6 +186,7 @@ if (command === "remove") {
   if (leftovers.length > 0) throw new Error(`Markers remain in ${leftovers.join(", ")}.`);
   run("pnpm", ["run", "check"], copy);
   run("pnpm", ["run", "check:sidepanel"], copy);
+  run("pnpm", ["run", "check:tab"], copy);
   rmSync(copy, { recursive: true, force: true });
   console.log("\nThe base builds and passes its checks without samples.");
 } else {

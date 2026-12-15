@@ -15,6 +15,10 @@
     "message": "Chrome Extension Base — Side Panel",
     "description": "Extension name in the sidepanel build."
   },
+  "extensionNameTab": {
+    "message": "Chrome Extension Base — Tab",
+    "description": "Extension name in the tab build."
+  },
   "extensionDescription": {
     "message": "A Chrome extension starter built with TypeScript and Vite."
   },
@@ -25,6 +29,10 @@
   "actionTitleSidepanel": {
     "message": "Open Quick Note in the side panel",
     "description": "Toolbar button tooltip in the sidepanel build."
+  },
+  "actionTitleTab": {
+    "message": "Open Quick Note in a tab",
+    "description": "Toolbar button tooltip in the tab build."
   },
   "contextMenuAppendSelection": {
     "message": "Add selection to note",
@@ -130,6 +138,14 @@
   },
   "documentTitleSidepanel": {
     "message": "$APP$ — Side Panel",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "documentTitleTab": {
+    "message": "$APP$",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -395,6 +411,9 @@
   "optionsThemeHelpSidepanel": {
     "message": "Saving applies it to this page and any open side panel."
   },
+  "optionsThemeHelpTab": {
+    "message": "Saving applies it to this page and any open Quick Note tab."
+  },
   "optionsSave": {
     "message": "Save settings"
   },
@@ -490,6 +509,9 @@
   },
   "optionsLiveNoteSidepanel": {
     "message": "Opens the same side panel UI in a tab for checking. Normally you open it from the toolbar icon."
+  },
+  "optionsLiveNoteTab": {
+    "message": "Opens the note screen in a tab. Normally it opens from the toolbar icon, next to the page you are viewing."
   },
   "optionsDialogTitle": {
     "message": "Reset to defaults?"
@@ -603,5 +625,83 @@
   },
   "sidepanelStartFailed": {
     "message": "Couldn't start the side panel. Please reopen it."
+  },
+  "tabTagline": {
+    "message": "A roomy notepad for longer thoughts."
+  },
+  "tabSideLabel": {
+    "message": "Tools for the note",
+    "description": "Accessible name of the side column."
+  },
+  "tabPageHeading": {
+    "message": "Page you came from"
+  },
+  "tabPageIntro": {
+    "message": "Gets the title, URL, and selected text of the page where you clicked the toolbar button."
+  },
+  "tabPageReady": {
+    "message": "Select text on that page first if you want it, then capture."
+  },
+  "tabPageNone": {
+    "message": "There is no page to capture. Click the toolbar button on the page you want, and this screen opens beside it."
+  },
+  "tabCapturedPreview": {
+    "message": "Fixed preview data."
+  },
+  "tabCaptured": {
+    "message": "Done. Shown only; nothing is saved or sent."
+  },
+  "tabCaptureUnavailable": {
+    "message": "That page can't be captured. It may not be a regular web page, or it moved or closed. Click the toolbar button on the page again."
+  },
+  "tabCaptureFailed": {
+    "message": "Couldn't capture."
+  },
+  "tabSelectionTruncated": {
+    "message": "Only the first $LIMIT$ characters of the selection are shown.",
+    "placeholders": {
+      "limit": {
+        "content": "$1"
+      }
+    }
+  },
+  "tabNotePlaceholder": {
+    "message": "Plans, drafts, things to remember.\nThere is room to write it all out."
+  },
+  "tabKeyboardHint": {
+    "message": "Ctrl / ⌘ + Enter to save"
+  },
+  "tabNoteLoading": {
+    "message": "Loading note…"
+  },
+  "tabNoteReady": {
+    "message": "Saved in this browser."
+  },
+  "tabNoteSaved": {
+    "message": "Saved."
+  },
+  "tabNoteSaveFailed": {
+    "message": "Couldn't save. Your input is kept."
+  },
+  "tabNoteClean": {
+    "message": "All changes saved."
+  },
+  "tabNoteLoadFailed": {
+    "message": "Couldn't load the note. Please reload the tab."
+  },
+  "tabRestSummary": {
+    "message": "Try the REST sample"
+  },
+  "tabRestHelp": {
+    "message": "Fetches coffee info from SampleAPIs and replaces the current note."
+  },
+  "tabSettingsChanged": {
+    "message": "Applied settings changes without reloading."
+  },
+  "tabSettingsUnreadable": {
+    "message": "Can't read settings. Reset them on the Settings page."
+  },
+  "tabStorageNote": {
+    "message": "Settings and data are saved in this browser."
   }
 }
