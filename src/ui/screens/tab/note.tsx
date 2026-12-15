@@ -72,7 +72,7 @@ export function createNoteSections(props: { notes: NoteActions; noteChanges: Not
           event.preventDefault();
           void perform(() => props.notes.saveNote({ text: text() }));
         }}>
-          <div class="tab-section-heading"><label id="tab-note-title" for="tab-note">{t("noteLabel")}</label><span id="tab-count" class="badge badge-soft badge-primary badge-sm" aria-live="off">{count()}</span></div>
+          <div class="tab-section-heading"><h2 id="tab-note-title"><label for="tab-note">{t("noteLabel")}</label></h2><span id="tab-count" class="badge badge-soft badge-primary badge-sm" aria-live="off">{count()}</span></div>
           <textarea id="tab-note" class="textarea tab-editor" maxlength={MAX_NOTE_LENGTH}
             placeholder={t("tabNotePlaceholder")}
             aria-describedby="tab-note-help tab-count" disabled={busy()} value={text()}
@@ -88,11 +88,14 @@ export function createNoteSections(props: { notes: NoteActions; noteChanges: Not
           {/* The result of saving sits beside the Save button, where the pointer and the eye already are. */}
           <div class="tab-note-actions">
             <p id="tab-note-help" class="tab-description">{t("tabKeyboardHint")}</p>
-            {/* An import's result is announced beside the import button. Here the note only says it was replaced. */}
-            <Show when={origin() === "note"} fallback={
-              <Show when={status().key === "tabNoteSaved"} fallback={<p class="tab-description" />}><Status value={message("tabNoteReplaced")} quiet /></Show>
-            }><Status value={status()} /></Show>
-            <button type="submit" class="btn btn-primary" disabled={busy()}>{t("noteSave")}</button>
+            {/* The status and the button wrap together, so the result never ends up away from the button. */}
+            <div class="tab-note-submit">
+              {/* An import's result is announced beside the import button. Here the note only says it was replaced. */}
+              <Show when={origin() === "note"} fallback={
+                <Show when={status().key === "tabNoteSaved"} fallback={<p class="tab-description" />}><Status value={message("tabNoteReplaced")} quiet /></Show>
+              }><Status value={status()} /></Show>
+              <button type="submit" class="btn btn-primary" disabled={busy()}>{t("noteSave")}</button>
+            </div>
           </div>
         </form>
       </section>
