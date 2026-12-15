@@ -88,8 +88,10 @@ export function createNoteSections(props: { notes: NoteActions; noteChanges: Not
           {/* The result of saving sits beside the Save button, where the pointer and the eye already are. */}
           <div class="tab-note-actions">
             <p id="tab-note-help" class="tab-description">{t("tabKeyboardHint")}</p>
-            {/* An import's result is shown beside the import button instead; the empty line keeps the row's layout. */}
-            <Show when={origin() === "note"} fallback={<p class="tab-description" />}><Status value={status()} /></Show>
+            {/* An import's result is announced beside the import button. Here the note only says it was replaced. */}
+            <Show when={origin() === "note"} fallback={
+              <Show when={status().key === "tabNoteSaved"} fallback={<p class="tab-description" />}><Status value={message("tabNoteReplaced")} quiet /></Show>
+            }><Status value={status()} /></Show>
             <button type="submit" class="btn btn-primary" disabled={busy()}>{t("noteSave")}</button>
           </div>
         </form>
@@ -104,7 +106,9 @@ export function createNoteSections(props: { notes: NoteActions; noteChanges: Not
         <summary>{t("tabRestSummary")}</summary>
         <div class="card-body">
           <p class="tab-description">{t("tabRestHelp")}</p>
-          <button type="button" class="btn btn-soft" disabled={busy()} onClick={() => void perform(() => props.notes.importNote({ id: 1 }),
+          {/* The import replaces the whole note, so it waits until an unsaved draft is saved or undone. */}
+          <Show when={text() !== savedText()}><p id="tab-rest-draft" class="tab-description">{t("tabRestDraftFirst")}</p></Show>
+          <button type="button" class="btn btn-soft" disabled={busy() || text() !== savedText()} aria-describedby={text() !== savedText() ? "tab-rest-draft" : undefined} onClick={() => void perform(() => props.notes.importNote({ id: 1 }),
             (error) => error instanceof NoteImportError ? importFailures[error.reason] : "tabNoteSaveFailed", "import")}>{t("importButton")}</button>
           {/* The import replaces the note, so its result also appears here, next to the button that started it. */}
           <Show when={origin() === "import"}><Status value={status()} /></Show>

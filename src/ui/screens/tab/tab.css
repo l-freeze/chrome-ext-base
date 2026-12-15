@@ -5,8 +5,11 @@
   /* Japanese wraps at phrase boundaries instead of mid-word; the note itself keeps normal wrapping for editing. */
   .tab-shell { word-break: auto-phrase; }
   .tab-header, .tab-brand, .tab-section-heading { display: flex; align-items: center; gap: 12px; }
-  .tab-header, .tab-section-heading { justify-content: space-between; flex-wrap: wrap; }
-  .tab-brand { min-width: 0; }
+  .tab-section-heading { justify-content: space-between; flex-wrap: wrap; }
+  /* The header stays one row at any width: the tagline wraps, the settings link keeps its place at the end. */
+  .tab-header { justify-content: space-between; }
+  .tab-brand { flex: 1; min-width: 0; }
+  .tab-header > a { flex-shrink: 0; }
   .tab-mark { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 13px; background: var(--color-primary); color: var(--color-primary-content); font-weight: 750; font-size: 22px; box-shadow: 0 6px 16px color-mix(in oklch, var(--ui-mark-shadow) 22%, transparent); }
   .tab-brand h1 { font-size: 22px; font-weight: 750; line-height: 1.3; }
   .tab-brand h1 span { color: var(--color-primary); }
@@ -26,8 +29,9 @@
   .tab-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; padding-top: 16px; border-top: 1px solid var(--color-base-300); color: var(--ui-muted); font-size: 12px; line-height: 1.8; }
   .tab-shell [data-error="true"] { color: var(--color-error); }
   /* A narrow window stacks the columns: the note first, then the supporting sections. */
+  /* Stacked, the content keeps a readable measure (about 720px) instead of running the full window width. */
   @media (max-width: 900px) {
-    .tab-shell { padding: 20px 20px 24px; gap: 20px; }
+    .tab-shell { max-width: 760px; padding: 20px 20px 24px; gap: 20px; }
     .tab-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   }
   @media (max-width: 420px) {
@@ -47,7 +51,8 @@
   .tab-note-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
   .tab-note-actions > p + p { flex: 1 1 240px; text-align: end; }
   /* The note is a ruled sheet on the page ground, the same sheet as the popup's and the side panel's, sized for a tab
-     (kept separate: the entries share no screen CSS). The height is whole lines and each rule sits just under the glyphs
+     (kept separate: the entries share no screen CSS). Unlike theirs, this sheet grows with the note (at least --note-rows lines,
+     at most 40), so the page scrolls rather than the box. The height is whole lines and each rule sits just under the glyphs
      of its line ((1lh + 1em) / 2 is the bottom of the em box centred in the line, and the gap below it grows with the font),
      so a new font, font size, or line height keeps it aligned. */
   /* Without a card, spacing groups the note: tight inside (heading, sheet, actions, status). */
@@ -59,8 +64,8 @@
     --note-font-size: 15px; --note-rows: 16; --note-pad: 10px; --note-border: 1px;
     --rule-top: calc((1lh + 1em) / 2 + .14em);
     width: 100%; min-width: 0; resize: vertical;
-    height: calc(var(--note-rows) * 1lh + 2 * (var(--note-pad) + var(--note-border)));
-    min-height: calc(6lh + 2 * (var(--note-pad) + var(--note-border)));
+    field-sizing: content;
+    min-height: calc(var(--note-rows) * 1lh + 2 * (var(--note-pad) + var(--note-border)));
     max-height: calc(40lh + 2 * (var(--note-pad) + var(--note-border)));
     padding: var(--note-pad) 24px; border: var(--note-border) solid var(--color-base-300); border-radius: 16px;
     background-color: var(--color-base-100);

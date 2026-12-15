@@ -689,11 +689,17 @@
   "tabNoteLoadFailed": {
     "message": "Couldn't load the note. Please reload the tab."
   },
+  "tabNoteReplaced": {
+    "message": "Replaced with the REST sample and saved."
+  },
   "tabRestSummary": {
     "message": "Try the REST sample"
   },
   "tabRestHelp": {
     "message": "Fetches coffee info from SampleAPIs and replaces the current note."
+  },
+  "tabRestDraftFirst": {
+    "message": "Save or undo your unsaved changes first. The sample replaces the whole note."
   },
   "tabSettingsChanged": {
     "message": "Applied settings changes without reloading."

@@ -689,11 +689,17 @@
   "tabNoteLoadFailed": {
     "message": "メモを読み込めませんでした。タブを再読み込みしてください。"
   },
+  "tabNoteReplaced": {
+    "message": "REST サンプルの内容に置き換えて保存しました。"
+  },
   "tabRestSummary": {
     "message": "REST サンプルを試す"
   },
   "tabRestHelp": {
     "message": "SampleAPIs のコーヒー情報を取得して、現在のメモを置き換えます。"
+  },
+  "tabRestDraftFirst": {
+    "message": "未保存の変更があります。サンプルはメモ全体を置き換えるので、先に保存するか、変更を戻してください。"
   },
   "tabSettingsChanged": {
     "message": "設定の変更を再読み込みなしで反映しました。"
