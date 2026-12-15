@@ -17,7 +17,7 @@ const ring = (worker: Worker, name: string) => worker.evaluate((alarm) => {
 const badge = (worker: Worker) => worker.evaluate(() => chrome.action.getBadgeText({}));
 const coffees = (...ids: number[]) => ids.map((id) => ({ id, title: `Coffee ${id}`, description: "", ingredients: [], image: "" }));
 
-describe.each<Variant>(["popup", "sidepanel"])("%s", (variant) => {
+describe.each<Variant>(["popup", "sidepanel", "tab"])("%s", (variant) => {
   let extension: LoadedExtension | undefined;
   afterEach(async () => { await extension?.close(); extension = undefined; });
 

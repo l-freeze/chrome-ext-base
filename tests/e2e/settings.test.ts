@@ -4,7 +4,7 @@ import type { LoadedExtension, Variant } from "./support/extension";
 import { launchExtension, screenPath } from "./support/extension";
 
 // Base flow: a theme saved on the options page reaches the open screen without reloading it.
-describe.each<Variant>(["popup", "sidepanel"])("%s", (variant) => {
+describe.each<Variant>(["popup", "sidepanel", "tab"])("%s", (variant) => {
   let extension: LoadedExtension | undefined;
   afterEach(async () => { await extension?.close(); });
 

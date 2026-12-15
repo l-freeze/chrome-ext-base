@@ -83,3 +83,44 @@ describe("sidepanel", () => {
     await expect.poll(() => panel.locator(".panel-result h3").textContent()).toBe("記事B");
   });
 });
+
+describe("tab", () => {
+  // Headless Chromium has no toolbar to click, so the test fires the worker's click event directly.
+  it("ツールバーのボタンで、押したタブのとなりに、そのタブを取得元として画面を開く", async () => {
+    extension = await launchExtension({ variant: "tab" });
+    const options = await extension.open(extension.manifest.options_ui!.page);
+    await openTab(options, site.url("/a.html"));
+    const source = await options.evaluate(async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0]);
+    const opened = extension.context.waitForEvent("page");
+    await extension.worker.evaluate((clicked) => {
+      (chrome.action.onClicked as unknown as { dispatch(tab: unknown): void }).dispatch(clicked);
+    }, source);
+    const screen = await opened;
+    expect(new URL(screen.url()).pathname).toBe("/tab.html");
+    expect(new URL(screen.url()).searchParams.get("source")).toBe(String(source!.id));
+    await screen.waitForLoadState();
+    expect(await screen.evaluate(async () => (await chrome.tabs.getCurrent())?.index)).toBe(source!.index + 1);
+  });
+
+  it("取得元のタブから選択した文章を取得する", async () => {
+    copy = withHostPermissions("tab", ["http://localhost/*"]);
+    extension = await launchExtension({ variant: "tab", path: copy.path });
+    const options = await extension.open(extension.manifest.options_ui!.page);
+    const tab = await openTab(options, site.url("/a.html"));
+    const source = await options.evaluate(async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0]!.id);
+    await selectText(tab);
+    const screen = await extension.open(`${screenPath(extension)}?source=${source}`);
+    const capture = screen.getByRole("button", { name: "ページ情報を取得" });
+    await expect.poll(() => capture.isEnabled()).toBe(true);
+    await capture.click();
+    await expect.poll(() => screen.locator(".tab-result h3").textContent()).toBe("記事A");
+    expect(await screen.locator(".tab-result blockquote").textContent()).toBe("選択される本文");
+  });
+
+  it("取得元がないときは取得できず、ボタンの押し方を案内する", async () => {
+    extension = await launchExtension({ variant: "tab" });
+    const screen = await extension.open(screenPath(extension));
+    await screen.getByText("取得するページがありません。").waitFor();
+    expect(await screen.getByRole("button", { name: "ページ情報を取得" }).isDisabled()).toBe(true);
+  });
+});
