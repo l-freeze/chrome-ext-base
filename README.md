@@ -301,7 +301,7 @@ NODE_ENV=development pnpm exec vite build --mode popup
 
 - 文字サイズ: `popup.css` の `.note-editor`、`sidepanel.css` の `.panel-editor`、`tab.css` の `.tab-editor` にある `--note-font-size`（既定 15px）で変えます。12〜28px の範囲で、範囲外の値は 12px か 28px に丸めます。
 - 行の高さ: 文字サイズの 28/15 倍です（15px で 28px）。固定の値に変えないでください。文字サイズに近い値にすると、罫線が次の行の文字に接します。
-- 行数: 同じ場所の `--note-rows`（既定はポップアップ 6 行、サイドパネル 8 行、タブ版 16 行）で変えます。タブ版はこれを最小の行数とし、メモの長さに合わせて 40 行まで伸びます。
+- 行数: 同じ場所の `--note-rows`（既定はポップアップ 6 行、サイドパネル 8 行、タブ版 16 行）で変えます。タブ版はこれを最小の行数とし、メモの長さに合わせて 40 行まで伸びます。開いたときに紙と保存ボタンがウィンドウに収まるよう、ウィンドウの高さでも上限を設け、それを超えると紙の中でスクロールします。タブ版の紙はつまみで高さを変えられません。
 - 書体: 確かめたのは Inter と Noto Sans JP（既定）、IPAGothic、WenQuanYi Zen Hei、DejaVu Serif、Liberation Serif、JetBrains Mono、Unifont-JP です。
   ほかの書体に変えるときは、和文・英大文字・英小文字（g や j など下に伸びる字）を入力した画面キャプチャーで、罫線が文字に重ならないことを確かめてください。
 <!-- @sample-end -->
