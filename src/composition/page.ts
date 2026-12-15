@@ -36,3 +36,23 @@ export async function createSidepanelPage(environment: PageEnvironment) {
     accessChanges: access,
   };
 }
+
+// Tab: the tab where the toolbar button was clicked, through the activeTab grant that click gave.
+// The worker passes it in the screen's query string as ?source=<tab id>; anything but digits means no source.
+// The grant ends when that tab navigates, and then the page reads as unsupported.
+export function createTabPage(environment: PageEnvironment, search: string) {
+  const source = new URLSearchParams(search).get("source");
+  const sourceTab = source !== null && /^\d{1,15}$/.test(source) ? Number(source) : undefined;
+  const reader = environment.extension ? createChromePageReader({
+    query: async () => {
+      if (sourceTab === undefined) return [];
+      try { return [await chrome.tabs.get(sourceTab)]; } catch { return []; }
+    },
+    executeScript: (injection) => chrome.scripting.executeScript(injection),
+  }) : createMockPageReader();
+  return {
+    page: createPageApplication(reader, createCapturePreferencesStorage(environment.driver)),
+    // Whether there is a page to capture; the preview always has its mock page.
+    pageSource: !environment.extension || sourceTab !== undefined,
+  };
+}

@@ -12,9 +12,9 @@
 | `src/palettes/<配色>/icons/icon-128.png` | インストール時・Chrome Web Store | 128 px（絵柄 96 px と四辺 16 px の透明な余白） |
 
 - 登録場所は `public/manifest.json` の `icons`（16・32・48・128）と `action.default_icon`（16・32）で、パスは `icons/icon-16.png` のように配布物の中の場所です。
-  ファイル名を変える場合はここも直します。サイドパネル版も `vite.config.ts` が `action.default_icon` を引き継ぐので、同じアイコンになります。
+  ファイル名を変える場合はここも直します。サイドパネル版とタブ版も `vite.config.ts` が `action.default_icon` を引き継ぐので、同じアイコンになります。
 - PNG は透明な背景で作ります。16 px でも判別できるよう、小さいサイズは線を太く・少なくしてよいです。
-- 置き換えたら `pnpm run check` と `pnpm run check:sidepanel` を実行します。配布物のテストが、manifest に登録したアイコンのファイルがあること、
+- 置き換えたら `pnpm run check`・`pnpm run check:sidepanel`・`pnpm run check:tab` を実行します。配布物のテストが、manifest に登録したアイコンのファイルがあること、
   選んだ配色のアイコンが出力されていることを確認します。
 - 使わない配色のフォルダーは削除して構いません（`purple` を消す場合は `tsconfig.json` の `paths` も残す配色に向けます）。
 - アイコンはベースの一部です。`pnpm run samples:remove` では削除されません。

@@ -11,7 +11,7 @@
 | 1. 始める | 複製して、そのまま動くことを確かめる | リポジトリ全体 |
 | 2. 名前を決める | 製品名・拡張名・パッケージ名・設定ファイルの形式名を変える | `_locales`、`package.json`、`features/settings` |
 | 3. 見た目を決める | 配色とアイコンを選ぶ | `package.json` の `palette`、`src/palettes/` |
-| 4. 表示方式を決める | ポップアップかサイドパネルか | ビルドのコマンド、CI |
+| 4. 表示方式を決める | ポップアップ・サイドパネル・タブのどれか | ビルドのコマンド、CI |
 | 5. サンプルを外す | 参考にし終えたら、サンプルを消してベースだけにする | `pnpm run samples:remove` |
 | 6. 機能を作る | features → composition → 画面・worker の順に足す | `src/` |
 | 7. 権限を確かめる | 使う API の権限だけを manifest に書く | `public/manifest.json` |
@@ -29,6 +29,7 @@ nvm use
 pnpm install --frozen-lockfile
 pnpm run check
 pnpm run check:sidepanel
+pnpm run check:tab
 ```
 
 - `check` は、型チェック・必須テスト・ビルド・配布物のテストをまとめて行います。ここで通らない場合は、Node.js（`.nvmrc`）と pnpm（`packageManager`）の版を確認してください。
@@ -41,10 +42,10 @@ pnpm run check:sidepanel
 | 何 | 場所 | 例 |
 | --- | --- | --- |
 | 画面の見出し・タブの題名に出る製品名 | `public/_locales/*/messages.json` の `appName` | `"Read Later"`（日本語は `"あとで読む"`） |
-| 拡張の名前（拡張機能の管理画面・ストア） | 同じく `extensionName`・`extensionNameSidepanel` | `"Read Later"`・`"Read Later — Side Panel"` |
+| 拡張の名前（拡張機能の管理画面・ストア） | 同じく `extensionName`・`extensionNameSidepanel`・`extensionNameTab` | `"Read Later"`・`"Read Later — Side Panel"`・`"Read Later — Tab"` |
 | 拡張の説明 | 同じく `extensionDescription` | `"Save pages to read later."` |
-| ツールバーのボタンの説明 | 同じく `actionTitle`・`actionTitleSidepanel` | `"Read Later"`・`"Open Read Later in the side panel"` |
-| 見出しの上の一言・キャッチコピー | 同じく `shellEyebrow`・`popupIntro`・`sidepanelTagline`・`optionsEyebrow`・`optionsHeading`・`optionsIntro` | `"YOUR READING LIST"` |
+| ツールバーのボタンの説明 | 同じく `actionTitle`・`actionTitleSidepanel`・`actionTitleTab` | `"Read Later"`・`"Open Read Later in the side panel"`・`"Open Read Later in a tab"` |
+| 見出しの上の一言・キャッチコピー | 同じく `shellEyebrow`・`popupIntro`・`sidepanelTagline`・`tabTagline`・`optionsEyebrow`・`optionsHeading`・`optionsIntro` | `"YOUR READING LIST"` |
 | パッケージ名（公開用 ZIP のファイル名になる） | `package.json` の `name` | `"read-later"` → `release/read-later-popup-0.1.0.zip` |
 | バージョン | `package.json` の `version`（manifest にはビルドで書き込まれる） | `"0.1.0"` |
 | 設定のバックアップファイルの形式名 | `src/features/settings/settings.ts` の `SETTINGS_BACKUP_FORMAT` | `"read-later/settings"` |
@@ -92,11 +93,12 @@ pnpm run check:sidepanel
 | --- | --- | --- | --- |
 | ポップアップ（既定） | ボタンを押して短く操作する | `pnpm run build` / `release` | `dist/popup/` / `release/popup/` |
 | サイドパネル | ページを見ながら開いたまま使う | `pnpm run build:sidepanel` / `release:sidepanel` | `dist/sidepanel/` / `release/sidepanel/` |
+| タブ | タブいっぱいの広い画面で、腰を据えて操作する | `pnpm run build:tab` / `release:tab` | `dist/tab/` / `release/tab/` |
 
-- 両方の方式はベースに残しておけます。出すのは一方だけで、ビルドのコマンドで選びます。
-- 画面はそれぞれ別のファイルです（`ui/screens/popup/` と `ui/screens/sidepanel/`）。機能の部品は方式ごとに作り、features と composition は共通で使います。
-- CI の既定はポップアップ版です。サイドパネル版を出す場合は [CI ガイド](ci.md) を参照してください。
-- サイドパネル版の権限とタブの扱いは [サイドパネルガイド](sidepanel.md) にあります。
+- どの方式もベースに残しておけます。出すのは 1 つだけで、ビルドのコマンドで選びます。
+- 画面はそれぞれ別のファイルです（`ui/screens/popup/`・`ui/screens/sidepanel/`・`ui/screens/tab/`）。機能の部品は方式ごとに作り、features と composition は共通で使います。
+- CI の既定はポップアップ版です。サイドパネル版・タブ版を出す場合は [CI ガイド](ci.md) を参照してください。
+- サイドパネル版の権限とタブの扱いは [サイドパネルガイド](sidepanel.md)、タブ版の開き方と取得元のタブは [タブ版ガイド](tab.md) にあります。
 
 <!-- @sample-begin -->
 ## 5. サンプルを外す
@@ -434,6 +436,7 @@ manifest（`public/manifest.json`）の `permissions` には、使う API の権
 ```sh
 pnpm run check                 # 型チェック・必須テスト・ポップアップ版のビルドと配布物のテスト
 pnpm run check:sidepanel       # サイドパネル版
+pnpm run check:tab             # タブ版
 CHROMIUM_PATH=/path/to/chromium pnpm run test:e2e   # 任意。実際の Chromium に読み込んで確かめる
 ```
 
@@ -447,7 +450,7 @@ CHROMIUM_PATH=/path/to/chromium pnpm run test:e2e   # 任意。実際の Chromiu
 ## 9. 公開する
 
 1. `package.json` の `version` を上げます（例: `0.1.0` → `0.2.0`）。manifest のバージョンはビルドで書き込まれるので、触りません。
-2. `pnpm run release`（サイドパネル版は `release:sidepanel`）で、`release/<name>-<方式>-<version>.zip` を作ります。ソースマップは含まれません。
+2. `pnpm run release`（サイドパネル版は `release:sidepanel`、タブ版は `release:tab`）で、`release/<name>-<方式>-<version>.zip` を作ります。ソースマップは含まれません。
 3. Chrome Web Store のデベロッパー ダッシュボードで ZIP をアップロードし、ストアの掲載情報を用意します。
    - 128 px のアイコン（`src/palettes/<配色>/icons/icon-128.png`）
    - スクリーンショット（1280 × 800 または 640 × 400）。`pnpm run screenshots` の画像は画面ごとの大きさなので、ストア用はこの大きさに合わせて作ります
@@ -550,4 +553,4 @@ git merge base/master
 
 サンプルを外した後に取り込むと、ベースで変更されたサンプルのファイルが「削除済み」と衝突します。
 その場合は、サンプルのファイルは削除のまま（`git rm`）にし、ベースの部分の変更だけを残します。
-取り込んだら `pnpm run check` と `pnpm run check:sidepanel` を実行してください。
+取り込んだら `pnpm run check`・`pnpm run check:sidepanel`・`pnpm run check:tab` を実行してください。

@@ -1,14 +1,14 @@
 // Captures every page of the built extension for each palette, locale, and light/dark theme.
-//   node scripts/screenshots.ts [--palettes purple,coffee] [--variants popup,sidepanel] [--locales ja,en] [--out docs/screenshots]
-// Defaults: every folder in src/palettes, both variants, every locale in public/_locales, docs/screenshots.
+//   node scripts/screenshots.ts [--palettes purple,coffee] [--variants popup,sidepanel,tab] [--locales ja,en] [--out docs/screenshots]
+// Defaults: every folder in src/palettes, every variant, every locale in public/_locales, docs/screenshots.
 //
 // Nothing here knows the extension's features. The pages come from the built extension itself: the toolbar
-// popup, the side panel, the options page, and any other HTML page at the root (e.g. a welcome page).
+// popup, the side panel, the options page, and any other HTML page at the root (e.g. the tab screen or a welcome page).
 // The extension is loaded into Chromium, so pages run with the real extension APIs and a fresh, empty profile.
 // CHROMIUM_PATH selects the browser binary, as for the E2E tests.
 //
 // Output: <out>/<palette>/<page>-<light|dark>-<locale>.png, where <page> is popup, sidepanel, options, or the
-// HTML file's name. A page that both variants build (such as options) is taken from the first variant only.
+// HTML file's name. A page that several variants build (such as options) is taken from the first variant only.
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -31,10 +31,10 @@ function option(name: string, fallback: string[]): string[] {
 }
 
 const palettes = option("palettes", folders("src/palettes"));
-const variants = option("variants", ["popup", "sidepanel"]);
+const variants = option("variants", ["popup", "sidepanel", "tab"]);
 const locales = option("locales", folders("public/_locales"));
 const out = resolve(root, option("out", ["docs/screenshots"])[0]!);
-for (const variant of variants) if (variant !== "popup" && variant !== "sidepanel") throw new Error(`Unknown variant "${variant}".`);
+for (const variant of variants) if (variant !== "popup" && variant !== "sidepanel" && variant !== "tab") throw new Error(`Unknown variant "${variant}".`);
 
 // The pages of one build, named by their role in the manifest; other root pages keep their file name.
 function targets(dir: string): Target[] {

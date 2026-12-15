@@ -16,7 +16,7 @@ const clickMenu = (worker: Worker, selectionText: string) => worker.evaluate((te
     .dispatch({ menuItemId: "notes.append-selection", selectionText: text, editable: false, pageUrl: "https://example.test/" }, { id: 1 });
 }, selectionText);
 
-describe.each<Variant>(["popup", "sidepanel"])("%s", (variant) => {
+describe.each<Variant>(["popup", "sidepanel", "tab"])("%s", (variant) => {
   let extension: LoadedExtension | undefined;
   afterEach(async () => { await extension?.close(); });
 
@@ -117,7 +117,7 @@ describe("ショートカットとページ上の通知", () => {
   let copy: ReturnType<typeof withHostPermissions> | undefined;
   afterEach(async () => { await extension?.close(); copy?.dispose(); extension = undefined; copy = undefined; });
 
-  it.each<Variant>(["popup", "sidepanel"])("%s: 選択した文章を追加してページに通知し、選択がなければ失敗を通知してそのタブにバッジを付ける", async (variant) => {
+  it.each<Variant>(["popup", "sidepanel", "tab"])("%s: 選択した文章を追加してページに通知し、選択がなければ失敗を通知してそのタブにバッジを付ける", async (variant) => {
     const site = await serveSite({ "/a.html": '<!doctype html><title>記事</title><p id="text">ショートカットの文章</p>' });
     copy = withHostPermissions(variant, ["http://localhost/*"]);
     extension = await launchExtension({ variant, path: copy.path });
@@ -151,7 +151,7 @@ describe("ショートカットとページ上の通知", () => {
   });
 
   // The notice after an append is a content script; its Undo button sends a message to the worker.
-  it.each<Variant>(["popup", "sidepanel"])("%s: ページの通知の「元に戻す」で、worker が追加前のメモに戻す", async (variant) => {
+  it.each<Variant>(["popup", "sidepanel", "tab"])("%s: ページの通知の「元に戻す」で、worker が追加前のメモに戻す", async (variant) => {
     const site = await serveSite({ "/a.html": '<!doctype html><title>記事</title><p id="text">取り消す文章</p>' });
     copy = withHostPermissions(variant, ["http://localhost/*"]);
     extension = await launchExtension({ variant, path: copy.path });

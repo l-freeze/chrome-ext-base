@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import type { BrowserContext, Page, Worker } from "playwright";
 
-export type Variant = "popup" | "sidepanel";
+export type Variant = "popup" | "sidepanel" | "tab";
 
 const dist = (variant: Variant) => fileURLToPath(new URL(`../../../dist/${variant}/`, import.meta.url));
 
@@ -19,6 +19,7 @@ export function readManifest(path: string): chrome.runtime.ManifestV3 {
 }
 
 export interface LoadedExtension {
+  variant: Variant;
   context: BrowserContext;
   worker: Worker;
   id: string;
@@ -57,7 +58,7 @@ export async function launchExtension(options: LaunchOptions): Promise<LoadedExt
   if (existsSync(join(path, "welcome.html")) && !options.keepWelcome) await (await findPage(context, "/welcome.html")).close();
   // @sample-end
   return {
-    context, worker, id, manifest: readManifest(path),
+    variant: options.variant, context, worker, id, manifest: readManifest(path),
     async open(page) {
       const tab = await context.newPage();
       await tab.goto(`chrome-extension://${id}/${page}`);
@@ -81,9 +82,10 @@ export async function findPage(context: BrowserContext, pathname: string, timeou
   }
 }
 
-// The screen a variant opens from the toolbar, read from its manifest.
+// The screen a variant opens from the toolbar, read from its manifest. The tab variant registers none:
+// its worker opens tab.html when the button is clicked, which a test cannot click.
 export function screenPath(extension: LoadedExtension): string {
-  const path = extension.manifest.action?.default_popup ?? extension.manifest.side_panel?.default_path;
+  const path = extension.manifest.action?.default_popup ?? extension.manifest.side_panel?.default_path ?? (extension.variant === "tab" ? "tab.html" : undefined);
   if (!path) throw new Error("The manifest registers no popup or side panel.");
   return path;
 }

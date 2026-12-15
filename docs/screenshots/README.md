@@ -3,7 +3,7 @@
 `pnpm run screenshots` で撮った画面キャプチャーです。手で撮り直す必要はありません。
 
 ```sh
-pnpm run screenshots                                   # 全配色・両方式・全言語
+pnpm run screenshots                                   # 全配色・全方式・全言語
 pnpm run screenshots -- --palettes coffee --locales ja # 一部だけ撮り直す
 ```
 
@@ -18,11 +18,11 @@ pnpm run screenshots -- --palettes coffee --locales ja # 一部だけ撮り直�
   | `popup` | manifest の `action.default_popup` | 文書の幅（最大 800 px）× 最大 600 px。Chrome のポップアップと同じ上限 |
   | `sidepanel` | manifest の `side_panel.default_path` | 幅 380 px、全体 |
   | `options` | manifest の `options_ui.page` | 幅 1100 px、全体 |
-  | その他（例: `welcome`） | 配布物の直下にある HTML（ファイル名を使う） | 幅 1100 px、全体 |
+  | その他（例: `tab`・`welcome`） | 配布物の直下にある HTML（ファイル名を使う） | 幅 1100 px、全体 |
 
 - 配色は `src/palettes/` の全フォルダー、言語は `public/_locales/` の全フォルダー、テーマはライト・ダークです。
   配色は撮影のときだけ `EXTENSION_PALETTE` で切り替えてビルドし、`package.json` は変えません。
-- 両方式にある画面（設定画面など）は、ポップアップ版のものを使います。
+- 複数の方式にある画面（設定画面など）は、ポップアップ版のものを使います。
 - ページの読み込み・フォント・`aria-busy`・読み込み中の表示（`.loading`）が終わるまで待ってから撮ります。
 - 使うブラウザは E2E テストと同じで、`CHROMIUM_PATH` で指定できます。撮影時は Chromium 153.0.8010.12、デバイススケール 1。
 - 取得日: 2026-11-06（日本時間）。

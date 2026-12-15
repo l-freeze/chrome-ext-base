@@ -3,7 +3,7 @@ import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 
-const variant = import.meta.env.MODE === "sidepanel" ? "sidepanel" : "popup";
+const variant = import.meta.env.MODE === "sidepanel" || import.meta.env.MODE === "tab" ? import.meta.env.MODE : "popup";
 // EXTENSION_DIR points at another build of the selected variant, such as a release build.
 const output = process.env.EXTENSION_DIR
   ? resolve(process.env.EXTENSION_DIR) + "/"
@@ -116,6 +116,12 @@ it("選択した表示方式の起動先を登録する", () => {
     expect(manifest.side_panel?.default_path).toBeTruthy();
     expect(manifest.action?.default_popup).toBeUndefined();
     expect(manifest.permissions).toContain("sidePanel");
+  } else if (variant === "tab") {
+    // The worker opens the screen in a tab when the toolbar button is clicked, so neither is registered.
+    expect(manifest.action).toBeTruthy();
+    expect(manifest.action?.default_popup).toBeUndefined();
+    expect(manifest.side_panel).toBeUndefined();
+    expect(manifest.permissions).not.toContain("sidePanel");
   } else {
     expect(manifest.action?.default_popup).toBeTruthy();
     expect(manifest.side_panel).toBeUndefined();

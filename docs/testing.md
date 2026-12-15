@@ -23,9 +23,9 @@
 | `tests/palettes/palettes.test.ts` | ビルドせずに全配色を確認する。テーマ名と色の項目、アイコンのファイル、CSS の外で使う色の形が既定の配色と揃っていること、`package.json` の配色が存在すること |
 | `tests/extension/build.test.ts` | 出力された Manifest V3 の基本項目、登録画面・worker・worker が読み込むファイル・content script・アイコンの存在、全 HTML ページが参照する JS/CSS の存在、注入用の content script が import・export のない単独のファイルであること、manifest が参照する文言と全ロケールのキー・プレースホルダーの一致、manifest と `package.json` のバージョンの一致 |
 
-拡張の構成テストは `dist/popup/manifest.json` または `dist/sidepanel/manifest.json` から対象を読み取ります。ポップアップのファイル名、
+拡張の構成テストは `dist/<方式>/manifest.json`（`popup`・`sidepanel`・`tab`）から対象を読み取ります。ポップアップのファイル名、
 個別のサイトの権限、設定画面の有無、サンプルの名称を期待値にしません。
-選んだ表示方式の起動先が登録され、もう一方の起動先が混ざらないことも確認します。
+選んだ表示方式の起動先が登録され、ほかの方式の起動先が混ざらないことも確認します（タブ版は worker が画面を開くため、ポップアップもサイドパネルも登録しないこと）。
 これは Chrome の manifest 検証全体を再実装するものではなく、主要な参照漏れを検出する確認です。
 
 worker が `src/ui`・Solid を読み込んでいないこと、動的 import を使っていないことは、テストではなくビルドで確認します。
@@ -44,6 +44,7 @@ pnpm test                 # 共通基盤。dist は不要
 pnpm run test:watch       # 同じテストを監視
 pnpm run check            # 契約テスト → 型チェック・ビルド → 配布物確認
 pnpm run check:sidepanel  # サイドパネル版のビルド・配布物を確認
+pnpm run check:tab        # タブ版のビルド・配布物を確認
 ```
 
 GitHub Actions でも同じ `pnpm run check` を実行し、成功した配布物を ZIP として保存します。
@@ -51,7 +52,7 @@ GitHub Actions でも同じ `pnpm run check` を実行し、成功した配布�
 
 配布物の確認だけを実行する場合は `pnpm run build` の後に `pnpm run test:extension` を使います。
 環境変数 `EXTENSION_DIR` で別の出力先を指定でき、公開用ビルドはこの仕組みで `release/<方式>/` を確認します。
-サイドパネルは `pnpm run build:sidepanel` の後に `pnpm run test:extension:sidepanel` を使います。
+サイドパネルは `pnpm run build:sidepanel` の後に `pnpm run test:extension:sidepanel`、タブ版は `pnpm run build:tab` の後に `pnpm run test:extension:tab` を使います。
 既存の dist を検査するため、変更後はビルドし直してください。
 `pnpm test` は `tests/extension/`・`tests/examples/`・`tests/e2e/` を除外し、派生プロジェクトで追加した通常のテストも検出します。
 基本のテストは DOM を使わないため、`vite.config.ts` で Vitest の環境を `node` と明示しています。
@@ -73,7 +74,7 @@ UI コンポーネントのテストを追加する場合は、そのテスト�
 
 ## 実際の拡張での E2E テスト（任意実行）
 
-`pnpm run test:e2e` は両方式をビルドし、Playwright で Chromium に拡張として読み込んで操作します。
+`pnpm run test:e2e` は全方式をビルドし、Playwright で Chromium に拡張として読み込んで操作します。
 必須テストと CI には含めません。初回は `pnpm exec playwright install chromium` でブラウザを用意します。
 インストール済みの Chromium を使う場合は `CHROMIUM_PATH` に実行ファイルを指定します。
 
@@ -92,7 +93,7 @@ UI コンポーネントのテストを追加する場合は、そのテスト�
 <!-- @sample-begin -->
 ## サンプルを消しても壊れないことの確認
 
-`pnpm run samples:verify` は、作業ツリーの複製からサンプルを削除して `check` と `check:sidepanel` を実行します。
+`pnpm run samples:verify` は、作業ツリーの複製からサンプルを削除して `check`・`check:sidepanel`・`check:tab` を実行します。
 CI でも実行します。仕組みは [サンプルのガイド](samples.md) を参照してください。
 <!-- @sample-end -->
 

@@ -1,6 +1,6 @@
 // Builds a release package of one variant: no source maps, a separate output folder, the artifact
 // checks, and a ZIP to upload to the Chrome Web Store.
-//   node scripts/release.ts <popup | sidepanel>
+//   node scripts/release.ts <popup | sidepanel | tab>
 // Verification builds (`pnpm run build`) keep source maps in dist/ for debugging and are not for release.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -10,8 +10,8 @@ import { crc32, deflateRawSync } from "node:zlib";
 import { build } from "vite";
 
 const variant = process.argv[2];
-if (variant !== "popup" && variant !== "sidepanel") {
-  console.error("Usage: node scripts/release.ts <popup | sidepanel>");
+if (variant !== "popup" && variant !== "sidepanel" && variant !== "tab") {
+  console.error("Usage: node scripts/release.ts <popup | sidepanel | tab>");
   process.exit(1);
 }
 
