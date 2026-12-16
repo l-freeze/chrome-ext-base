@@ -1,10 +1,11 @@
 import type {
-  AppendHistory, NoteActions, NoteAppendActions, NoteReminderActions, NoteReminderDismissal, NoteRepository, NoteSource,
+  AppendHistory, NoteActions, NoteDraftRepository, NoteAppendActions, NoteReminderActions, NoteReminderDismissal, NoteRepository, NoteSource,
   ReminderIndicator, ReminderSchedule, SelectionReader,
 } from "./ports";
 import { createLoadNote } from "./use-cases/load";
 import { createSaveNote } from "./use-cases/save";
 import { createImportNote } from "./use-cases/import";
+import { createKeepDraft, createLoadDraft } from "./use-cases/draft";
 import { createAppendNote } from "./use-cases/append";
 import { createAppendSelection } from "./use-cases/append-selection";
 import { createUndoAppend } from "./use-cases/undo-append";
@@ -12,16 +13,19 @@ import { createDismissReminder, createNoteChanged, createRemindReview } from "./
 import { createLoadController } from "./controllers/load";
 import { createSaveController } from "./controllers/save";
 import { createImportController } from "./controllers/import";
+import { createKeepDraftController, createLoadDraftController } from "./controllers/draft";
 import { createAppendController } from "./controllers/append";
 import { createAppendSelectionController } from "./controllers/append-selection";
 import { createUndoAppendController } from "./controllers/undo-append";
 import { createDismissReminderController, createNoteChangedController, createRemindReviewController } from "./controllers/reminder";
 
-export function createNoteApplication(dependencies: { repository: NoteRepository; source: NoteSource }): NoteActions {
+export function createNoteApplication(dependencies: { repository: NoteRepository; source: NoteSource; drafts: NoteDraftRepository }): NoteActions {
   return {
     loadNote: createLoadController(createLoadNote(dependencies.repository)),
     saveNote: createSaveController(createSaveNote(dependencies.repository)),
     importNote: createImportController(createImportNote(dependencies.source, dependencies.repository)),
+    keepDraft: createKeepDraftController(createKeepDraft(dependencies.drafts)),
+    loadDraft: createLoadDraftController(createLoadDraft(dependencies.drafts)),
   };
 }
 

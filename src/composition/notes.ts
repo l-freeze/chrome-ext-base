@@ -14,7 +14,7 @@ import { createAlarmReminderSchedule, createBadgeReminderIndicator, silentRemind
 import { createTabSelection } from "../features/notes/gateways/selection";
 import { MAX_NOTE_LENGTH, NoteAppendError } from "../features/notes/note";
 import type { AppendFailure } from "../features/notes/note";
-import { createAppendHistory, createNoteChanges, createNoteStorage } from "../features/notes/gateways/storage";
+import { createAppendHistory, createNoteChanges, createNoteDrafts, createNoteStorage } from "../features/notes/gateways/storage";
 import { createSampleApisCoffeeSource } from "../features/notes/gateways/coffee";
 import { delegateImportToWorker, importNoteMessage, undoAppendMessage } from "../features/notes/gateways/worker";
 import type { MessageKey } from "./i18n";
@@ -32,6 +32,7 @@ const APPEND_NOTICE = "content/append-notice.js";
 function createNotes(driver: KeyValueStorage) {
   return createNoteApplication({
     repository: createNoteStorage(driver),
+    drafts: createNoteDrafts(driver),
     source: createSampleApisCoffeeSource(createSampleApisCoffeeClient(createHttpClient({
       // Wrapped so fetch keeps its global receiver; 8 s per try keeps retries short.
       fetch: (url, init) => globalThis.fetch(url, init),

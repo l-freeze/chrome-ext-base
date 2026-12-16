@@ -8,7 +8,7 @@
  */
 import { expect, it } from "vitest";
 import { createNoteApplication } from "../../src/features/notes/compose";
-import { createNoteStorage } from "../../src/features/notes/gateways/storage";
+import { createNoteDrafts, createNoteStorage } from "../../src/features/notes/gateways/storage";
 import { createRestNoteSource } from "../../src/features/notes/gateways/rest";
 import { NoteImportError } from "../../src/features/notes/note";
 import { createHttpClient, createRetryPolicy } from "../../src/infrastructure/http";
@@ -25,8 +25,10 @@ function service(...answers: Response[]) {
 // Composition: the same notes feature, assembled with a REST source instead of SampleAPIs.
 function application(fetch: Fetch) {
   const client = createHttpClient({ fetch, timeoutMs: 1_000, sleep: async () => {} });
+  const driver = createMemoryStorage();
   return createNoteApplication({
-    repository: createNoteStorage(createMemoryStorage()),
+    repository: createNoteStorage(driver),
+    drafts: createNoteDrafts(driver),
     source: createRestNoteSource({ baseUrl: "https://notes.example.test/api", client, retry: createRetryPolicy({ maxRetries: 1 }) }),
   });
 }

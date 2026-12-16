@@ -8,7 +8,7 @@
  */
 import { expect, it } from "vitest";
 import { createNoteAppendApplication, createNoteApplication, createNoteReminderApplication, createNoteReminderDismissal } from "../../src/features/notes/compose";
-import { createAppendHistory, createNoteStorage } from "../../src/features/notes/gateways/storage";
+import { createAppendHistory, createNoteDrafts, createNoteStorage } from "../../src/features/notes/gateways/storage";
 import { createMockNoteSource } from "../../src/features/notes/gateways/mock";
 import { createMemoryStorage } from "../../src/infrastructure/storage/drivers/memory";
 import { MAX_NOTE_LENGTH, REVIEW_DELAY_MINUTES } from "../../src/features/notes/note";
@@ -18,6 +18,7 @@ function application() {
   const driver = createMemoryStorage();
   const app = createNoteApplication({
     repository: createNoteStorage(driver),
+    drafts: createNoteDrafts(driver),
     source: createMockNoteSource([{ id: 1, text: "取得したメモ" }]),
   });
   return { app, driver };
@@ -41,6 +42,16 @@ it("外部取得はモックを注入し、取り込み結果と保存結果を�
   const { app } = application();
   expect(await app.importNote({ id: 1 })).toEqual({ text: "取得したメモ" });
   expect(await app.loadNote(undefined)).toEqual({ text: "取得したメモ" });
+});
+
+it("未保存の下書きは保存済みのメモと一緒に残し、保存済みと同じ内容になったら消す", async () => {
+  const { app } = application();
+  expect(await app.loadDraft(undefined)).toBeNull();
+  await app.keepDraft({ text: "書きかけ", base: "" });
+  expect(await app.loadDraft(undefined)).toEqual({ text: "書きかけ", base: "" });
+  await app.keepDraft({ text: "書きかけ", base: "書きかけ" });
+  expect(await app.loadDraft(undefined)).toBeNull();
+  await expect(app.keepDraft({ text: "x".repeat(MAX_NOTE_LENGTH + 1), base: "" })).rejects.toBeInstanceOf(ValidationError);
 });
 
 // The selection reader (a gateway that runs a script in the tab) is replaced by a fixed answer.

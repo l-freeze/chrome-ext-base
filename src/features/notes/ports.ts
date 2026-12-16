@@ -1,10 +1,13 @@
-import type { AppendRecord, Note } from "./note";
+import type { AppendRecord, Note, NoteDraft } from "./note";
 
 // Public operations accept raw input; controllers validate it before each UseCase.
 export interface NoteActions {
   loadNote(input: unknown): Promise<Note>;
   saveNote(input: unknown): Promise<Note>;
   importNote(input: unknown): Promise<Note>;
+  // The screen's unsaved draft: kept as it is typed, read back when the note opens.
+  keepDraft(input: unknown): Promise<void>;
+  loadDraft(input: unknown): Promise<NoteDraft | null>;
 }
 
 // Appending from the page (context menu, shortcut) and undoing it; only the service worker offers them.
@@ -19,6 +22,12 @@ export interface NoteRepository {
   load(): Promise<Note>;
   // For changes derived from the current note; runs without interleaving with other writes.
   update(change: (current: Note) => Note): Promise<Note>;
+}
+
+// The one unsaved draft. null when there is none.
+export interface NoteDraftRepository {
+  save(input: NoteDraft | null): Promise<void>;
+  load(): Promise<NoteDraft | null>;
 }
 
 export interface FetchNoteInput { id: number }
