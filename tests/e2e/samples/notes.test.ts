@@ -290,6 +290,14 @@ describe.each<Variant>(["popup", "sidepanel", "tab"])("%s", (variant) => {
     await screen.reload();
     await expect.poll(() => screen.locator("textarea").inputValue()).toBe("元のメモに追記");
     await screen.getByText("保存済みのメモはその後に変わっているので", { exact: false }).waitFor();
+
+    // Taken back to the note before the import, the text is still unsaved and stays a draft.
+    const again = screen.locator("textarea");
+    await again.press("End");
+    for (let i = 0; i < 3; i++) await again.press("Backspace");
+    await expect.poll(async () => ((await drafted(loaded.worker)) as { text: string } | null)?.text).toBe("元のメモ");
+    await screen.reload();
+    await expect.poll(() => screen.locator("textarea").inputValue()).toBe("元のメモ");
   });
 });
 

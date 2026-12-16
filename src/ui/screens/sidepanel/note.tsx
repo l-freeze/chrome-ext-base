@@ -52,7 +52,8 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
   // The base is the saved note when the unsaved changes began; it stays until they are saved or reverted.
   const persist = (value: string, saved = savedText()) => {
     if (value === saved) draftBase = undefined;
-    else draftBase ??= saved;
+    // A draft equal to its base reads as none, so text taken back to an older note stays a draft over the current one.
+    else if (draftBase === undefined || value === draftBase) draftBase = saved;
     keepDraft({ text: value, base: draftBase ?? saved });
   };
 
