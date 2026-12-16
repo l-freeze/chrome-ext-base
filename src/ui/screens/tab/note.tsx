@@ -1,7 +1,7 @@
 // Sample sections: the note editor, the REST import, and following notes saved elsewhere.
 // The editor takes the wide column and the REST import sits with the side sections, but both act on the
 // same note, so they are created together and share its state (busy, status, text).
-import { createEffect, createSignal, onSettled, Show } from "solid-js";
+import { createSignal, onSettled, Show } from "solid-js";
 import type { NoteActions, NoteChanges, NoteReminderDismissal } from "../../../features/notes/ports";
 import { MAX_NOTE_LENGTH } from "../../../features/notes/note";
 import type { ImportFailure, Note, NoteDraft } from "../../../features/notes/note";
@@ -26,10 +26,19 @@ export function createNoteSections(props: { notes: NoteActions; noteChanges: Not
   // Which control the current status answers. An import's result is shown and announced beside the import button.
   const [origin, setOrigin] = createSignal<"note" | "import">("note");
   const show = (value: ReturnType<typeof message>) => { setOrigin("note"); setStatus(value); };
-  // The saved note the unsaved draft was written over (see the draft effect in NoteSection).
+  // The unsaved draft follows every edit, so closing or reloading the tab never loses it; it is gone once saved.
+  // Its base stays the saved note it was written over until it is saved or reverted, so a later change to the
+  // saved note is reported on every open, not only the first.
+  // Only this screen's own edits and saves write it: a note saved elsewhere never removes another screen's draft.
   let draftBase = "";
-  // The draft a revert replaced, so undoing the revert brings back its base along with its text.
+  // The draft a revert last replaced, kept until a save, so undoing back to it (even after a redo or more typing)
+  // brings back its base along with its text.
   let reverted: NoteDraft | undefined;
+  const keepDraft = createLatestWriter((draft: NoteDraft) => props.notes.keepDraft(draft));
+  const persist = (value: string, saved = savedText()) => {
+    if (value === saved) draftBase = saved;
+    keepDraft({ text: value, base: draftBase });
+  };
   const dirty = () => text() !== savedText();
   // The note stops at its length limit; say so instead of leaving typing to stop without a reason.
   const limit = () => message("noteLimitReached", false, [MAX_NOTE_LENGTH]);
@@ -47,6 +56,8 @@ export function createNoteSections(props: { notes: NoteActions; noteChanges: Not
       draftBase = value.text;
       reverted = undefined;
       setSavedText(value.text);
+      // Saved as sent, the draft is gone; typed meanwhile, it stays over the note just saved.
+      persist(text() === sent ? value.text : text(), value.text);
       if (text() === sent) { setText(value.text); setStatus(message("tabNoteSaved")); }
       else show(from === "import" ? warning("noteImportedDraftKept") : message("noteSavedDraftKept"));
     } catch (error) { if (!disposed) setStatus(message(failure(error), true)); }
@@ -61,16 +72,7 @@ export function createNoteSections(props: { notes: NoteActions; noteChanges: Not
     const count = () => t("noteCount", formatter.format(text().length), formatter.format(MAX_NOTE_LENGTH));
     const full = () => text().length >= MAX_NOTE_LENGTH;
 
-    // The unsaved draft follows every change, so closing or reloading the tab never loses it; it is gone once saved.
-    // Its base stays the saved note it was written over until it is saved or reverted, so a later change to the
-    // saved note is reported on every open, not only the first.
     let interacted = false;
-    const keepDraft = createLatestWriter((draft: NoteDraft) => props.notes.keepDraft(draft));
-    createEffect(() => ready() ? { text: text(), saved: savedText() } : undefined, (state) => {
-      if (!state) return;
-      if (state.text === state.saved) draftBase = state.saved;
-      keepDraft({ text: state.text, base: draftBase });
-    });
 
     onSettled(() => {
       // Opening the note counts as looking at it again.
@@ -134,7 +136,7 @@ export function createNoteSections(props: { notes: NoteActions; noteChanges: Not
       editor.focus({ preventScroll: true });
       editor.select();
       const done = saved === "" ? document.execCommand("delete") : document.execCommand("insertText", false, saved);
-      if (!done || editor.value !== saved) setText(saved);
+      if (!done || editor.value !== saved) { setText(saved); persist(saved); }
       reverted = draft;
       show(message("noteReverted"));
     }
@@ -157,10 +159,10 @@ export function createNoteSections(props: { notes: NoteActions; noteChanges: Not
             onInput={(event) => {
               // A setter's value reads back only after the next flush, so compare the typed text itself.
               const value = event.currentTarget.value;
-              const undone = event.inputType === "historyUndo" && reverted?.text === value ? reverted : undefined;
-              reverted = undefined;
+              const undone = event.inputType.startsWith("history") && reverted?.text === value ? reverted : undefined;
               if (undone) draftBase = undone.base;
               setText(value);
+              persist(value);
               // While saving or importing, the progress stays shown; its result reports what typing meanwhile left unsaved.
               if (busy() && value.length < MAX_NOTE_LENGTH) return;
               // Undoing a revert brings back the warning that saving would overwrite a newer note.

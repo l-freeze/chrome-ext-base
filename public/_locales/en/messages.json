@@ -341,6 +341,12 @@
   "settingsAutoApply": {
     "message": "Changes in Settings apply automatically."
   },
+  "popupRevert": {
+    "message": "Revert"
+  },
+  "popupImportDraftFirst": {
+    "message": "You have unsaved changes. The sample replaces the whole note, so save them or use “Revert” first."
+  },
   "popupIntro": {
     "message": "Write it down before it slips away."
   },

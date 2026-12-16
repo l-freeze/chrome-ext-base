@@ -341,6 +341,12 @@
   "settingsAutoApply": {
     "message": "設定画面の変更を自動で反映します。"
   },
+  "popupRevert": {
+    "message": "戻す"
+  },
+  "popupImportDraftFirst": {
+    "message": "未保存の変更があります。サンプルはメモ全体を置き換えるので、先に保存するか、「戻す」で保存済みの内容に戻してください。"
+  },
   "popupIntro": {
     "message": "思いついたことを、忘れないうちに。"
   },

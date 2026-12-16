@@ -1,5 +1,5 @@
 // Sample section: the note editor, the REST import, and following notes saved elsewhere.
-import { createEffect, createSignal, onSettled, Show } from "solid-js";
+import { createSignal, onSettled, Show } from "solid-js";
 import type { NoteActions, NoteChanges, NoteReminderDismissal } from "../../../features/notes/ports";
 import { MAX_NOTE_LENGTH } from "../../../features/notes/note";
 import type { ImportFailure, Note, NoteDraft } from "../../../features/notes/note";
@@ -39,19 +39,20 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
     else show(value !== savedText() ? "popupDirty" : "popupClean", value !== savedText() ? "dirty" : "idle");
   };
 
-  // The unsaved draft follows every change, so closing the popup never loses it; it is gone once saved.
+  // The unsaved draft follows every edit, so closing the popup never loses it; it is gone once saved.
   // Its base stays the saved note it was written over until it is saved or reverted, so a later change to the
   // saved note is reported on every open, not only the first.
+  // Only this screen's own edits and saves write it: a note saved elsewhere never removes another screen's draft.
   let draftBase = "";
-  // The draft a revert replaced, so undoing the revert brings back its base along with its text.
+  // The draft a revert last replaced, kept until a save, so undoing back to it (even after a redo or more typing)
+  // brings back its base along with its text.
   let reverted: NoteDraft | undefined;
   let interacted = false;
   const keepDraft = createLatestWriter((draft: NoteDraft) => props.notes.keepDraft(draft));
-  createEffect(() => busy() === "init" ? undefined : { text: text(), saved: savedText() }, (state) => {
-    if (!state) return;
-    if (state.text === state.saved) draftBase = state.saved;
-    keepDraft({ text: state.text, base: draftBase });
-  });
+  const persist = (value: string, saved = savedText()) => {
+    if (value === saved) draftBase = saved;
+    keepDraft({ text: value, base: draftBase });
+  };
 
   onSettled(() => {
     // Opening the note counts as looking at it again.
@@ -116,7 +117,7 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
     editor.focus({ preventScroll: true });
     editor.select();
     const done = saved === "" ? document.execCommand("delete") : document.execCommand("insertText", false, saved);
-    if (!done || editor.value !== saved) setText(saved);
+    if (!done || editor.value !== saved) { setText(saved); persist(saved); }
     reverted = draft;
     show("noteReverted");
   }
@@ -134,6 +135,8 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
       draftBase = note.text;
       reverted = undefined;
       setSavedText(note.text);
+      // Saved as sent, the draft is gone; typed meanwhile, it stays over the note just saved.
+      persist(text() === sent ? note.text : text(), note.text);
       if (text() === sent) {
         setText(note.text);
         show(success, "success");
@@ -174,10 +177,10 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
             onInput={(event) => {
               // A setter's value reads back only after the next flush, so compare the typed text itself.
               const value = event.currentTarget.value;
-              const undone = event.inputType === "historyUndo" && reverted?.text === value ? reverted : undefined;
-              reverted = undefined;
+              const undone = event.inputType.startsWith("history") && reverted?.text === value ? reverted : undefined;
               if (undone) draftBase = undone.base;
               setText(value);
+              persist(value);
               // Undoing a revert brings back the warning that saving would overwrite a newer note.
               if (undone && undone.base !== savedText() && !busy() && value.length < MAX_NOTE_LENGTH) show("noteDraftRestoredChanged", "dirty");
               else showTyped(value);
@@ -192,7 +195,7 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
             <p id="note-help" class="keyboard-hint"><kbd class="kbd kbd-xs">Ctrl / ⌘</kbd><kbd class="kbd kbd-xs">↵</kbd><span>{t("popupKeyboardHint")}</span></p>
             <div class="note-buttons">
               <Show when={dirty() && busy() !== "init"}>
-                <button type="button" class="btn btn-ghost btn-sm revert-button" disabled={busy() !== undefined} onClick={revert}>{t("noteRevert")}</button>
+                <button type="button" class="btn btn-ghost btn-sm revert-button" aria-label={t("noteRevert")} title={t("noteRevert")} disabled={busy() !== undefined} onClick={revert}>{t("popupRevert")}</button>
               </Show>
               <ActionButton type="submit" class="btn btn-primary btn-sm save-button" disabled={busy() !== undefined} loading={busy() === "save"}
                 icon={<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>}>
@@ -209,7 +212,7 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
         <summary>{t("popupRestSummary")}</summary>
         <div class="card-body">
           {/* The import replaces the whole note, so it waits until an unsaved draft is saved or undone. */}
-          <Show when={dirty()}><p id="sample-draft" class="sample-help">{t("noteImportDraftFirst")}</p></Show>
+          <Show when={dirty()}><p id="sample-draft" class="sample-help">{t("popupImportDraftFirst")}</p></Show>
           <ActionButton type="button" class="btn btn-soft btn-sm sample-button" describedBy={dirty() ? "sample-draft sample-help" : "sample-help"}
             disabled={busy() !== undefined || dirty()} loading={busy() === "import"} iconPosition="end"
             onClick={() => void perform("import", () => props.notes.importNote({ id: 1 }), "popupImporting", "popupImported",

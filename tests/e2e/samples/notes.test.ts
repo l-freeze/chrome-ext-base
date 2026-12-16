@@ -89,6 +89,53 @@ describe.each<Variant>(["popup", "sidepanel", "tab"])("%s", (variant) => {
     await expect.poll(() => drafted(extension.worker)).toBeNull();
   });
 
+  it("取り消しとやり直しや入力を挟んでも、戻した下書きは書かれた元のメモを保つ", async () => {
+    extension = await launchExtension({ variant });
+    const loaded = extension;
+    await loaded.worker.evaluate(() => chrome.storage.local.set({ "quick-note": "新しいメモ", "quick-note-draft": { text: "下書き", base: "古いメモ" } }));
+    const screen = await loaded.open(screenPath(loaded));
+    const editor = screen.locator("textarea");
+    await expect.poll(() => editor.inputValue()).toBe("下書き");
+    const revert = async () => {
+      await screen.getByRole("button", { name: "保存済みに戻す" }).click();
+      await expect.poll(() => editor.inputValue()).toBe("新しいメモ");
+    };
+    const restored = async () => {
+      await expect.poll(() => editor.inputValue()).toBe("下書き");
+      await expect.poll(() => drafted(loaded.worker)).toEqual({ text: "下書き", base: "古いメモ" });
+      await screen.getByText("保存済みのメモはその後に変わっているので", { exact: false }).waitFor();
+    };
+    // Undo, redo, then undo again.
+    await revert();
+    await screen.keyboard.press("Control+z");
+    await screen.keyboard.press("Control+Shift+z");
+    await expect.poll(() => editor.inputValue()).toBe("新しいメモ");
+    await screen.keyboard.press("Control+z");
+    await restored();
+    // Typing after the revert, then undoing both.
+    await revert();
+    await screen.keyboard.type("Q");
+    await screen.keyboard.press("Control+z");
+    await screen.keyboard.press("Control+z");
+    await restored();
+  });
+
+  it("ほかの画面が保存済みのメモを受け取っても、編集中の画面の下書きは消えない", async () => {
+    extension = await launchExtension({ variant });
+    const loaded = extension;
+    const first = await loaded.open(screenPath(loaded));
+    await expect.poll(() => first.locator("textarea").isEnabled()).toBe(true);
+    const second = await loaded.open(screenPath(loaded));
+    await expect.poll(() => second.locator("textarea").isEnabled()).toBe(true);
+    await first.locator("textarea").fill("一つ目の画面の下書き");
+    await expect.poll(() => drafted(loaded.worker)).toEqual({ text: "一つ目の画面の下書き", base: "" });
+    // The second screen has no unsaved changes, so it takes the note saved elsewhere; the first keeps its draft.
+    await loaded.worker.evaluate(() => chrome.storage.local.set({ "quick-note": "別の場所で保存" }));
+    await expect.poll(() => second.locator("textarea").inputValue()).toBe("別の場所で保存");
+    await first.waitForTimeout(300);
+    expect(await drafted(loaded.worker)).toEqual({ text: "一つ目の画面の下書き", base: "" });
+  });
+
   it("文字数の上限に達すると、それ以上入らない理由を表示する", async () => {
     const { screen, editor } = await open();
     await editor.fill("あ".repeat(2000));
@@ -104,7 +151,8 @@ describe.each<Variant>(["popup", "sidepanel", "tab"])("%s", (variant) => {
     await screen.locator("summary", { hasText: "REST" }).click();
     const importButton = screen.getByRole("button", { name: "サンプルを取得して保存" });
     await expect.poll(() => importButton.isDisabled()).toBe(true);
-    await screen.getByText("先に保存するか「保存済みに戻す」で戻してください。", { exact: false }).waitFor();
+    // The popup names its shorter Revert label.
+    await screen.getByText(/先に保存するか(「保存済みに戻す」で|、「戻す」で保存済みの内容に)戻してください。/).waitFor();
   });
 
   it("右クリックメニューで追加した文章に、開いている画面が追従する", async () => {
