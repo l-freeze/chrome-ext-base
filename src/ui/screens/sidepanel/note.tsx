@@ -5,6 +5,7 @@ import { MAX_NOTE_LENGTH } from "../../../features/notes/note";
 import type { ImportFailure, Note, NoteDraft } from "../../../features/notes/note";
 import { NoteImportError } from "../../../features/notes/note";
 import { connectLive } from "../../live";
+import { createLatestWriter } from "../../latest";
 import { useI18n } from "../../i18n";
 import type { MessageKey } from "../../i18n";
 import { message, Status } from "./status";
@@ -36,10 +37,11 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
   // saved note is reported on every open, not only the first.
   let draftBase = "";
   let interacted = false;
+  const keepDraft = createLatestWriter((draft: NoteDraft) => props.notes.keepDraft(draft));
   createEffect(() => ready() ? { text: text(), saved: savedText() } : undefined, (state) => {
     if (!state) return;
     if (state.text === state.saved) draftBase = state.saved;
-    void props.notes.keepDraft({ text: state.text, base: draftBase }).catch(() => {});
+    keepDraft({ text: state.text, base: draftBase });
   });
 
   onSettled(() => {
@@ -89,7 +91,10 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
     }
     setReady(true); setBusy(false);
     // The panel opens to write: the caret waits at the end of the note.
+    const warn = !!draft && draft.text !== value.text && draft.base !== value.text;
     requestAnimationFrame(() => {
+      // A warning that saving would overwrite a newer note is brought into view; it may sit below a short panel's fold.
+      if (!disposed && warn) document.getElementById("panel-note-status")?.scrollIntoView({ block: "nearest" });
       if (disposed || interacted) return;
       editor.focus({ preventScroll: true });
       editor.setSelectionRange(editor.value.length, editor.value.length);
@@ -157,7 +162,7 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
               <button type="submit" class="btn btn-primary" disabled={busy()}>{t("noteSave")}</button>
             </div>
           </div>
-          <Status value={status()} />
+          <Status id="panel-note-status" value={status()} />
         </form>
       </section>
 

@@ -71,7 +71,8 @@
   .keyboard-hint span { margin-left: 2px; }
   /* Revert (shown only with unsaved changes) stays on one line with Save; the pair moves under the hint when the row is full. */
   .note-buttons { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-left: auto; max-width: 100%; }
-  .revert-button { font-size: 12px; font-weight: 500; color: var(--ui-muted); }
+  /* A quiet edge marks Revert as a button, distinct from the hint beside it, and keeps it secondary to Save. */
+  .revert-button { font-size: 12px; font-weight: 500; color: var(--color-base-content); border-color: var(--color-base-300); }
   .save-button { min-width: min(100%, 112px); max-width: 100%; margin-left: auto; font-size: 14px; }
   .sample-card { background: var(--ui-coffee); color: var(--ui-coffee-content); border: 1px solid color-mix(in oklch, var(--ui-coffee-content) 12%, transparent); }
   .sample-card .card-body { gap: 11px; padding: 16px; }
