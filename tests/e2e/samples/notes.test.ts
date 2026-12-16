@@ -46,7 +46,8 @@ describe.each<Variant>(["popup", "sidepanel", "tab"])("%s", (variant) => {
     await screen.keyboard.type("続き");
     await expect.poll(() => stored(extension.worker)).toBe("保存する文");
     expect(await editor.inputValue()).toBe("保存する文続き");
-    await expect.poll(() => screen.getByText("未保存の変更があります", { exact: false }).count()).toBeGreaterThan(0);
+    // Typed during the save, the result says the later part is not saved yet; typed after it, the note is just dirty.
+    await expect.poll(() => screen.getByText(/未保存の変更があります|その後に入力した分はまだ保存していません/).count()).toBeGreaterThan(0);
   });
 
   it("保存していない下書きは、開き直しても戻る", async () => {
@@ -65,6 +66,17 @@ describe.each<Variant>(["popup", "sidepanel", "tab"])("%s", (variant) => {
     const again = await extension.open(screenPath(extension));
     await expect.poll(() => again.locator("textarea").inputValue()).toBe("書きかけの下書き");
     await again.getByText("保存済みのメモはその後に変わっているので", { exact: false }).waitFor();
+
+    // The warning stays on later opens until the draft is saved or reverted.
+    await again.reload();
+    await again.getByText("保存済みのメモはその後に変わっているので", { exact: false }).waitFor();
+
+    // Reverting shows the saved note, and Ctrl/⌘+Z brings the draft back.
+    await again.getByRole("button", { name: "保存済みに戻す" }).click();
+    await expect.poll(() => again.locator("textarea").inputValue()).toBe("別の画面で保存");
+    await expect.poll(() => drafted(extension.worker)).toBeNull();
+    await again.keyboard.press("Control+z");
+    await expect.poll(() => again.locator("textarea").inputValue()).toBe("書きかけの下書き");
 
     // Once saved, the draft is gone.
     await again.locator("textarea").press("Control+Enter");
@@ -87,7 +99,7 @@ describe.each<Variant>(["popup", "sidepanel", "tab"])("%s", (variant) => {
     await screen.locator("summary", { hasText: "REST" }).click();
     const importButton = screen.getByRole("button", { name: "サンプルを取得して保存" });
     await expect.poll(() => importButton.isDisabled()).toBe(true);
-    await screen.getByText("先に保存するか、変更を戻してください。", { exact: false }).waitFor();
+    await screen.getByText("先に保存するか「保存済みに戻す」で戻してください。", { exact: false }).waitFor();
   });
 
   it("右クリックメニューで追加した文章に、開いている画面が追従する", async () => {

@@ -250,7 +250,7 @@
     "message": "Restored your unsaved draft. The saved note has changed since then; saving will overwrite it."
   },
   "noteImportDraftFirst": {
-    "message": "Save or undo your unsaved changes first. The sample replaces the whole note."
+    "message": "You have unsaved changes. The sample replaces the whole note, so save them or use “Revert to saved” first."
   },
   "noteImportedDraftKept": {
     "message": "Saved the sample. What you typed meanwhile is kept as an unsaved change; saving will overwrite the sample."
@@ -262,6 +262,15 @@
         "content": "$1"
       }
     }
+  },
+  "noteRevert": {
+    "message": "Revert to saved"
+  },
+  "noteReverted": {
+    "message": "Reverted to the saved note. Press Ctrl / ⌘ + Z to bring your draft back."
+  },
+  "noteSavedDraftKept": {
+    "message": "Saved. What you typed after that isn't saved yet."
   },
   "noteRemoteApplied": {
     "message": "Applied the note updated elsewhere."

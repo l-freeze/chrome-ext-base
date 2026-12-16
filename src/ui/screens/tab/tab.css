@@ -65,7 +65,7 @@
   .tab-editor {
     --rule: color-mix(in oklch, var(--color-primary) 11%, transparent);
     /* Font size and fonts are limited to what README「ポップアップ・サイドパネル・タブ版のメモ欄」 records as checked; sizes outside it are clamped. */
-    --note-font-size: 15px; --note-rows: 16; --note-pad: 10px; --note-border: 1px; --note-chrome: 200px;
+    --note-font-size: 15px; --note-rows: 16; --note-pad: 10px; --note-border: 1px; --note-chrome: 240px;
     --rule-top: calc((1lh + 1em) / 2 + .14em);
     width: 100%; min-width: 0;
     /* No resize grip: a dragged height is written inline and would stop the sheet from growing with the note. */
@@ -93,7 +93,8 @@
   .tab-editor::selection { background: color-mix(in oklch, var(--color-primary) 24%, transparent); }
   .tab-editor:focus { outline: 2px solid var(--color-primary); outline-offset: 0; background-color: var(--color-base-100); }
   .tab-editor:disabled { color: var(--ui-muted); background-color: var(--ui-paper); border-color: var(--color-base-300); }
-  .tab-note-actions .btn { min-width: 120px; }
+  .tab-note-actions .btn-primary { min-width: 120px; }
+  .tab-revert { font-weight: 500; color: var(--ui-muted); }
   .tab-rest { background: var(--ui-coffee); color: var(--ui-coffee-content); border: 1px solid var(--color-base-300); }
   .tab-rest summary { padding: 14px 20px; cursor: pointer; font-size: 13px; font-weight: 650; }
   .tab-rest .card-body { padding-top: 0; }
@@ -104,10 +105,11 @@
     .tab-editor { padding-inline: 16px; }
     /* Narrow: hint, then a full-width Save button, then its result directly under it. */
     .tab-note-actions, .tab-note-submit { flex-direction: column; align-items: stretch; }
+    .tab-revert { order: 1; }
     .tab-note-submit { gap: 8px; margin-inline-start: 0; }
-    .tab-note-submit > p { order: 1; text-align: start; }
+    .tab-note-submit > p { order: 2; text-align: start; }
     /* The header can wrap and the stacked actions are taller (hint, button, result), so the sheet's cap leaves them more room. */
-    .tab-editor { --note-chrome: 250px; }
+    .tab-editor { --note-chrome: 300px; }
   }
 }
 /* @sample-end */

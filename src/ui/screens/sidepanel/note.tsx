@@ -32,13 +32,23 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
   const typed = (value: string) => value.length >= MAX_NOTE_LENGTH ? limit() : message(value === savedText() ? "sidepanelNoteClean" : "unsavedChanges");
 
   // The unsaved draft follows every change, so closing the panel never loses it; it is gone once saved.
-  createEffect(() => ready() ? { text: text(), base: savedText() } : undefined, (draft) => {
-    if (draft) void props.notes.keepDraft(draft).catch(() => {});
+  // Its base stays the saved note it was written over until it is saved or reverted, so a later change to the
+  // saved note is reported on every open, not only the first.
+  let draftBase = "";
+  let interacted = false;
+  createEffect(() => ready() ? { text: text(), saved: savedText() } : undefined, (state) => {
+    if (!state) return;
+    if (state.text === state.saved) draftBase = state.saved;
+    void props.notes.keepDraft({ text: state.text, base: draftBase }).catch(() => {});
   });
 
   onSettled(() => {
     // Opening the note counts as looking at it again.
     void props.reminder.dismissReminder(undefined).catch(() => {});
+    // Focus moved by the user while the note loads is left alone; focus the browser placed is not.
+    const touch = () => { interacted = true; };
+    document.addEventListener("pointerdown", touch, { capture: true, once: true });
+    document.addEventListener("keydown", touch, { capture: true, once: true });
     let stop = () => {};
     // The draft left by an earlier visit is read first, so the note it was written over can be compared.
     void props.notes.loadDraft(undefined).catch(() => null).then((draft) => {
@@ -60,12 +70,17 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
         setStatus(message(ready() ? "noteStoredReadFailed" : "sidepanelNoteLoadFailed", true));
       });
     });
-    return () => { disposed = true; stop(); };
+    return () => {
+      disposed = true; stop();
+      document.removeEventListener("pointerdown", touch, { capture: true });
+      document.removeEventListener("keydown", touch, { capture: true });
+    };
   });
 
   function open(value: Note, draft: NoteDraft | null) {
     setSavedText(value.text);
     if (draft && draft.text !== value.text) {
+      draftBase = draft.base;
       setText(draft.text);
       setStatus(message(draft.base === value.text ? "noteDraftRestored" : "noteDraftRestoredChanged"));
     } else {
@@ -75,10 +90,20 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
     setReady(true); setBusy(false);
     // The panel opens to write: the caret waits at the end of the note.
     requestAnimationFrame(() => {
-      if (disposed || (document.activeElement && document.activeElement !== document.body)) return;
+      if (disposed || interacted) return;
       editor.focus({ preventScroll: true });
       editor.setSelectionRange(editor.value.length, editor.value.length);
     });
+  }
+
+  // Puts the saved note back through the editing command, so Ctrl/⌘+Z brings the draft back.
+  function revert() {
+    const saved = savedText();
+    editor.focus({ preventScroll: true });
+    editor.select();
+    const done = saved === "" ? document.execCommand("delete") : document.execCommand("insertText", false, saved);
+    if (!done || editor.value !== saved) setText(saved);
+    setStatus(message("noteReverted"));
   }
 
   // The note stays editable while saving or importing, so nothing typed meanwhile is lost: it remains an unsaved change.
@@ -89,9 +114,11 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
     try {
       const value = await operation();
       if (disposed) return;
+      // Text typed meanwhile is now a draft over the note just saved.
+      draftBase = value.text;
       setSavedText(value.text);
       if (text() === sent) { setText(value.text); setStatus(message("sidepanelNoteSaved")); }
-      else setStatus(importing ? message("noteImportedDraftKept") : typed(text()));
+      else setStatus(message(importing ? "noteImportedDraftKept" : "noteSavedDraftKept"));
     } catch (error) { if (!disposed) setStatus(message(failure(error), true)); }
     finally { if (!disposed) setBusy(false); }
   }
@@ -116,12 +143,20 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
               // A setter's value reads back only after the next flush, so compare the typed text itself.
               const value = event.currentTarget.value;
               setText(value);
-              setStatus(typed(value));
+              // While saving or importing, the progress stays shown; its result reports what typing meanwhile left unsaved.
+              if (!busy() || value.length >= MAX_NOTE_LENGTH) setStatus(typed(value));
             }}
             onKeyDown={(event) => {
               if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && !event.isComposing) { event.preventDefault(); if (!busy()) form.requestSubmit(); }
             }} />
-          <div class="panel-note-actions"><p id="panel-note-help" class="panel-description">{t("sidepanelKeyboardHint")}</p><button type="submit" class="btn btn-primary" disabled={busy()}>{t("noteSave")}</button></div>
+          <div class="panel-note-actions">
+            <p id="panel-note-help" class="panel-description">{t("sidepanelKeyboardHint")}</p>
+            {/* Revert, shown only with unsaved changes, sits just before Save and wraps with it. */}
+            <div class="panel-note-buttons">
+              <Show when={dirty() && ready()}><button type="button" class="btn btn-ghost panel-revert" disabled={busy()} onClick={revert}>{t("noteRevert")}</button></Show>
+              <button type="submit" class="btn btn-primary" disabled={busy()}>{t("noteSave")}</button>
+            </div>
+          </div>
           <Status value={status()} />
         </form>
       </section>

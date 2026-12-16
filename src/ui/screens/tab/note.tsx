@@ -25,6 +25,8 @@ export function createNoteSections(props: { notes: NoteActions; noteChanges: Not
   // Which control the current status answers. An import's result is shown and announced beside the import button.
   const [origin, setOrigin] = createSignal<"note" | "import">("note");
   const show = (value: ReturnType<typeof message>) => { setOrigin("note"); setStatus(value); };
+  // The saved note the unsaved draft was written over (see the draft effect in NoteSection).
+  let draftBase = "";
   const dirty = () => text() !== savedText();
   // The note stops at its length limit; say so instead of leaving typing to stop without a reason.
   const limit = () => message("noteLimitReached", false, [MAX_NOTE_LENGTH]);
@@ -38,9 +40,11 @@ export function createNoteSections(props: { notes: NoteActions; noteChanges: Not
     try {
       const value = await operation();
       if (disposed) return;
+      // Text typed meanwhile is now a draft over the note just saved.
+      draftBase = value.text;
       setSavedText(value.text);
       if (text() === sent) { setText(value.text); setStatus(message("tabNoteSaved")); }
-      else show(from === "import" ? message("noteImportedDraftKept") : typed(text()));
+      else show(message(from === "import" ? "noteImportedDraftKept" : "noteSavedDraftKept"));
     } catch (error) { if (!disposed) setStatus(message(failure(error), true)); }
     finally { if (!disposed) setBusy(false); }
   }
@@ -54,13 +58,22 @@ export function createNoteSections(props: { notes: NoteActions; noteChanges: Not
     const full = () => text().length >= MAX_NOTE_LENGTH;
 
     // The unsaved draft follows every change, so closing or reloading the tab never loses it; it is gone once saved.
-    createEffect(() => ready() ? { text: text(), base: savedText() } : undefined, (draft) => {
-      if (draft) void props.notes.keepDraft(draft).catch(() => {});
+    // Its base stays the saved note it was written over until it is saved or reverted, so a later change to the
+    // saved note is reported on every open, not only the first.
+    let interacted = false;
+    createEffect(() => ready() ? { text: text(), saved: savedText() } : undefined, (state) => {
+      if (!state) return;
+      if (state.text === state.saved) draftBase = state.saved;
+      void props.notes.keepDraft({ text: state.text, base: draftBase }).catch(() => {});
     });
 
     onSettled(() => {
       // Opening the note counts as looking at it again.
       void props.reminder.dismissReminder(undefined).catch(() => {});
+      // Focus moved by the user while the note loads is left alone; focus the browser placed is not.
+      const touch = () => { interacted = true; };
+      document.addEventListener("pointerdown", touch, { capture: true, once: true });
+      document.addEventListener("keydown", touch, { capture: true, once: true });
       let stop = () => {};
       // The draft left by an earlier visit is read first, so the note it was written over can be compared.
       void props.notes.loadDraft(undefined).catch(() => null).then((draft) => {
@@ -82,12 +95,17 @@ export function createNoteSections(props: { notes: NoteActions; noteChanges: Not
           show(message(ready() ? "noteStoredReadFailed" : "tabNoteLoadFailed", true));
         });
       });
-      return () => { disposed = true; stop(); };
+      return () => {
+        disposed = true; stop();
+        document.removeEventListener("pointerdown", touch, { capture: true });
+        document.removeEventListener("keydown", touch, { capture: true });
+      };
     });
 
     function open(value: Note, draft: NoteDraft | null) {
       setSavedText(value.text);
       if (draft && draft.text !== value.text) {
+        draftBase = draft.base;
         setText(draft.text);
         show(message(draft.base === value.text ? "noteDraftRestored" : "noteDraftRestoredChanged"));
       } else {
@@ -97,10 +115,20 @@ export function createNoteSections(props: { notes: NoteActions; noteChanges: Not
       setReady(true); setBusy(false);
       // The tab opens to write: the caret waits at the end of the note, and the page stays at its top.
       requestAnimationFrame(() => {
-        if (disposed || (document.activeElement && document.activeElement !== document.body)) return;
+        if (disposed || interacted) return;
         editor.focus({ preventScroll: true });
         editor.setSelectionRange(editor.value.length, editor.value.length);
       });
+    }
+
+    // Puts the saved note back through the editing command, so Ctrl/⌘+Z brings the draft back.
+    function revert() {
+      const saved = savedText();
+      editor.focus({ preventScroll: true });
+      editor.select();
+      const done = saved === "" ? document.execCommand("delete") : document.execCommand("insertText", false, saved);
+      if (!done || editor.value !== saved) setText(saved);
+      show(message("noteReverted"));
     }
 
     return (
@@ -122,7 +150,8 @@ export function createNoteSections(props: { notes: NoteActions; noteChanges: Not
               // A setter's value reads back only after the next flush, so compare the typed text itself.
               const value = event.currentTarget.value;
               setText(value);
-              show(typed(value));
+              // While saving or importing, the progress stays shown; its result reports what typing meanwhile left unsaved.
+              if (!busy() || value.length >= MAX_NOTE_LENGTH) show(typed(value));
             }}
             onKeyDown={(event) => {
               if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && !event.isComposing) { event.preventDefault(); if (!busy()) form.requestSubmit(); }
@@ -136,6 +165,8 @@ export function createNoteSections(props: { notes: NoteActions; noteChanges: Not
               <Show when={origin() === "note"} fallback={
                 <Show when={status().key === "tabNoteSaved"} fallback={<p class="tab-description" />}><Status value={message("tabNoteReplaced")} quiet /></Show>
               }><Status value={status()} /></Show>
+              {/* Revert appears only with unsaved changes, just before Save. */}
+              <Show when={dirty() && ready()}><button type="button" class="btn btn-ghost tab-revert" disabled={busy()} onClick={revert}>{t("noteRevert")}</button></Show>
               <button type="submit" class="btn btn-primary" disabled={busy()}>{t("noteSave")}</button>
             </div>
           </div>

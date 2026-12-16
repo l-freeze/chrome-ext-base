@@ -73,7 +73,9 @@
     --grip-stroke: linear-gradient(135deg, transparent 0 40%, var(--ui-muted) 40% 60%, transparent 60%);
     background: var(--grip-stroke) 2px 2px / 6px 6px no-repeat, var(--grip-stroke) 6px 6px / 6px 6px no-repeat;
   }
-  .panel-note-actions .btn { min-width: 104px; margin-left: auto; }
+  .panel-note-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-left: auto; }
+  .panel-note-buttons .btn-primary { min-width: 104px; }
+  .panel-revert { font-weight: 500; color: var(--ui-muted); }
   .panel-rest { background: var(--ui-coffee); color: var(--ui-coffee-content); border: 1px solid var(--color-base-300); }
   .panel-rest summary { padding: 14px 16px; cursor: pointer; font-size: 13px; font-weight: 650; }
   .panel-rest .card-body { padding-top: 0; }
@@ -81,8 +83,9 @@
   .panel-arrivals-list { display: grid; gap: 4px; padding-left: 18px; list-style: disc; font-size: 13px; line-height: 1.7; }
   .panel-arrivals-time { font-size: 11px; opacity: .75; }
   @media (max-width: 300px) {
-    .panel-note-actions { align-items: stretch; }
-    .panel-note-actions .btn { width: 100%; }
+    .panel-note-actions, .panel-note-buttons { align-items: stretch; }
+    .panel-note-buttons { width: 100%; }
+    .panel-note-buttons .btn { width: 100%; }
   }
 }
 /* @sample-end */

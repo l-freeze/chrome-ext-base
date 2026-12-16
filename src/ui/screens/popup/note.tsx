@@ -33,17 +33,29 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
   const showTyped = (value: string) => {
     // The note stops at its length limit; say so instead of leaving typing to stop without a reason.
     if (value.length >= MAX_NOTE_LENGTH) show("noteLimitReached", "dirty");
+    // While saving or importing, the progress stays shown; its result reports what typing meanwhile left unsaved.
+    else if (busy()) return;
     else show(value !== savedText() ? "popupDirty" : "popupClean", value !== savedText() ? "dirty" : "idle");
   };
 
   // The unsaved draft follows every change, so closing the popup never loses it; it is gone once saved.
-  createEffect(() => busy() === "init" ? undefined : { text: text(), base: savedText() }, (draft) => {
-    if (draft) void props.notes.keepDraft(draft).catch(() => {});
+  // Its base stays the saved note it was written over until it is saved or reverted, so a later change to the
+  // saved note is reported on every open, not only the first.
+  let draftBase = "";
+  let interacted = false;
+  createEffect(() => busy() === "init" ? undefined : { text: text(), saved: savedText() }, (state) => {
+    if (!state) return;
+    if (state.text === state.saved) draftBase = state.saved;
+    void props.notes.keepDraft({ text: state.text, base: draftBase }).catch(() => {});
   });
 
   onSettled(() => {
     // Opening the note counts as looking at it again.
     void props.reminder.dismissReminder(undefined).catch(() => {});
+    // Focus moved by the user while the note loads is left alone; focus the browser placed is not.
+    const touch = () => { interacted = true; };
+    document.addEventListener("pointerdown", touch, { capture: true, once: true });
+    document.addEventListener("keydown", touch, { capture: true, once: true });
     let stop = () => {};
     // The draft left by an earlier visit is read first, so the note it was written over can be compared.
     void props.notes.loadDraft(undefined).catch(() => null).then((draft) => {
@@ -66,12 +78,17 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
         show(busy() === "init" ? "popupLoadFailed" : "noteStoredReadFailed", "error");
       });
     });
-    return () => { disposed = true; stop(); };
+    return () => {
+      disposed = true; stop();
+      document.removeEventListener("pointerdown", touch, { capture: true });
+      document.removeEventListener("keydown", touch, { capture: true });
+    };
   });
 
   function open(note: Note, draft: NoteDraft | null) {
     setSavedText(note.text);
     if (draft && draft.text !== note.text) {
+      draftBase = draft.base;
       setText(draft.text);
       show(draft.base === note.text ? "noteDraftRestored" : "noteDraftRestoredChanged", "dirty");
     } else {
@@ -81,10 +98,20 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
     setBusy(undefined);
     // The popup opens to write: the caret waits at the end of the note.
     requestAnimationFrame(() => {
-      if (disposed || (document.activeElement && document.activeElement !== document.body)) return;
+      if (disposed || interacted) return;
       editor.focus({ preventScroll: true });
       editor.setSelectionRange(editor.value.length, editor.value.length);
     });
+  }
+
+  // Puts the saved note back through the editing command, so Ctrl/⌘+Z brings the draft back.
+  function revert() {
+    const saved = savedText();
+    editor.focus({ preventScroll: true });
+    editor.select();
+    const done = saved === "" ? document.execCommand("delete") : document.execCommand("insertText", false, saved);
+    if (!done || editor.value !== saved) setText(saved);
+    show("noteReverted");
   }
 
   // The note stays editable while saving or importing, so nothing typed meanwhile is lost: it remains an unsaved change.
@@ -96,14 +123,14 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
     try {
       const note = await operation();
       if (disposed) return;
+      // Text typed meanwhile is now a draft over the note just saved.
+      draftBase = note.text;
       setSavedText(note.text);
       if (text() === sent) {
         setText(note.text);
         show(success, "success");
-      } else if (action === "import") {
-        show("noteImportedDraftKept", "dirty");
       } else {
-        showTyped(text());
+        show(action === "import" ? "noteImportedDraftKept" : "noteSavedDraftKept", "dirty");
       }
     } catch (error) {
       if (!disposed) show(failure(error), "error");
@@ -150,10 +177,15 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
             }} />
           <div class="note-actions">
             <p id="note-help" class="keyboard-hint"><kbd class="kbd kbd-xs">Ctrl / ⌘</kbd><kbd class="kbd kbd-xs">↵</kbd><span>{t("popupKeyboardHint")}</span></p>
-            <ActionButton type="submit" class="btn btn-primary btn-sm save-button" disabled={busy() !== undefined} loading={busy() === "save"}
-              icon={<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>}>
-              {t("noteSave")}
-            </ActionButton>
+            <div class="note-buttons">
+              <Show when={dirty() && busy() !== "init"}>
+                <button type="button" class="btn btn-ghost btn-sm revert-button" disabled={busy() !== undefined} onClick={revert}>{t("noteRevert")}</button>
+              </Show>
+              <ActionButton type="submit" class="btn btn-primary btn-sm save-button" disabled={busy() !== undefined} loading={busy() === "save"}
+                icon={<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>}>
+                {t("noteSave")}
+              </ActionButton>
+            </div>
           </div>
         </form>
       </section>
