@@ -155,6 +155,29 @@ describe.each<Variant>(["popup", "sidepanel", "tab"])("%s", (variant) => {
     await expect.poll(() => drafted(loaded.worker)).toBeNull();
   });
 
+  it("書き始めた時のメモまで消しても下書きは残り、その後の入力にも上書きの注意が戻る", async () => {
+    extension = await launchExtension({ variant });
+    const loaded = extension;
+    await loaded.worker.evaluate(() => chrome.storage.local.set({ "quick-note": "A" }));
+    const screen = await loaded.open(screenPath(loaded));
+    const editor = screen.locator("textarea");
+    await expect.poll(() => editor.inputValue()).toBe("A");
+    await editor.press("End");
+    await editor.pressSequentially("B");
+    await expect.poll(() => drafted(loaded.worker)).toEqual({ text: "AB", base: "A" });
+    // The saved note changes elsewhere; the text taken back to "A" still differs from it, so it stays a draft.
+    await loaded.worker.evaluate(() => chrome.storage.local.set({ "quick-note": "C" }));
+    await screen.getByText("別の画面でメモが更新されました。", { exact: false }).waitFor();
+    await editor.press("Backspace");
+    await expect.poll(() => drafted(loaded.worker)).toEqual({ text: "A", base: "C" });
+    // Typing on, the draft is again over "A", so reopening warns that saving overwrites "C".
+    await editor.pressSequentially("X");
+    await expect.poll(() => drafted(loaded.worker)).toEqual({ text: "AX", base: "A" });
+    await screen.reload();
+    await expect.poll(() => screen.locator("textarea").inputValue()).toBe("AX");
+    await screen.getByText("保存済みのメモはその後に変わっているので", { exact: false }).waitFor();
+  });
+
   it("ほかの画面での保存は、あとから入力した画面の下書きを消さない", async () => {
     extension = await launchExtension({ variant });
     const loaded = extension;
