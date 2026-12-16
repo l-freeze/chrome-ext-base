@@ -268,6 +268,29 @@ describe.each<Variant>(["popup", "sidepanel", "tab"])("%s", (variant) => {
     await screen.close();
     await expect.poll(() => stored(extension.worker), { timeout: 10_000 }).toMatch(/^Fixed Coffee/);
   });
+
+  it("取り込み中に入力した分は、取り込んだ内容を上書きすると開き直しても知らせる", async () => {
+    extension = await launchExtension({ variant });
+    const loaded = extension;
+    await loaded.worker.evaluate(() => chrome.storage.local.set({ "quick-note": "元のメモ" }));
+    await loaded.context.route("https://api.sampleapis.com/**", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      await route.fulfill({ json: { id: 1, title: "Fixed Coffee", description: "Hot.", ingredients: ["Coffee"], image: "https://example.test/x.jpg" } });
+    });
+    const screen = await loaded.open(screenPath(loaded));
+    const editor = screen.locator("textarea");
+    await expect.poll(() => editor.inputValue()).toBe("元のメモ");
+    await screen.locator("summary", { hasText: "REST" }).click();
+    await screen.getByRole("button", { name: "サンプルを取得して保存" }).click();
+    await editor.press("End");
+    await editor.pressSequentially("に追記");
+    await expect.poll(() => stored(loaded.worker), { timeout: 10_000 }).toMatch(/^Fixed Coffee/);
+    // The typed text was written over the note before the import, so it keeps that note as its base.
+    await expect.poll(() => drafted(loaded.worker)).toEqual({ text: "元のメモに追記", base: "元のメモ" });
+    await screen.reload();
+    await expect.poll(() => screen.locator("textarea").inputValue()).toBe("元のメモに追記");
+    await screen.getByText("保存済みのメモはその後に変わっているので", { exact: false }).waitFor();
+  });
 });
 
 // The shortcut reads the selection of the tab it was pressed on and shows a notice there. A real key

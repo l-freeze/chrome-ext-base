@@ -24,6 +24,8 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
   const [text, setText] = createSignal("");
   const [savedText, setSavedText] = createSignal("");
   const [busy, setBusy] = createSignal(true);
+  // Which operation is running, so only its button is marked busy; the note itself stays editable.
+  const [running, setRunning] = createSignal<"save" | "import" | undefined>();
   const [status, setStatus] = createSignal(message("sidepanelNoteLoading"));
   const count = () => t("noteCount", formatter.format(text().length), formatter.format(MAX_NOTE_LENGTH));
   const full = () => text().length >= MAX_NOTE_LENGTH;
@@ -133,26 +135,28 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
   async function perform(operation: () => Promise<Note>, failure: (error: unknown) => MessageKey = () => "sidepanelNoteSaveFailed", importing = false) {
     if (busy()) return;
     const sent = text();
-    setBusy(true); setStatus(message("statusSaving"));
+    const before = draftBase ?? savedText();
+    setBusy(true); setRunning(importing ? "import" : "save"); setStatus(message("statusSaving"));
     try {
       const value = await operation();
       if (disposed) return;
-      // Text typed meanwhile is now a draft over the note just saved.
-      draftBase = undefined;
+      // Typed meanwhile, the text is now a draft. A save holds what was typed before it, so the draft starts from the note
+      // just saved; an import replaced that note, so the draft keeps the note it was written over and warns before saving.
+      draftBase = importing ? before : undefined;
       reverted = undefined;
       setSavedText(value.text);
-      // Saved as sent, the draft is gone; typed meanwhile, it stays over the note just saved.
+      // Saved as sent, the draft is gone.
       persist(text() === sent ? value.text : text(), value.text);
       if (text() === sent) { setText(value.text); setStatus(message("sidepanelNoteSaved")); }
       else setStatus(importing ? warning("noteImportedDraftKept") : message("noteSavedDraftKept"));
     } catch (error) { if (!disposed) setStatus(message(failure(error), true)); }
-    finally { if (!disposed) setBusy(false); }
+    finally { if (!disposed) { setBusy(false); setRunning(undefined); } }
   }
 
   return (
     <>
       <section class="card panel-card panel-note-card" aria-labelledby="panel-note-title">
-        <form ref={form} class="card-body" aria-busy={busy() ? "true" : "false"} onSubmit={(event) => {
+        <form ref={form} class="card-body" onSubmit={(event) => {
           event.preventDefault();
           void perform(() => props.notes.saveNote({ text: text() }));
         }}>
@@ -185,7 +189,7 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
             {/* Revert, shown only with unsaved changes, sits just before Save and wraps with it. */}
             <div class="panel-note-buttons">
               <Show when={dirty() && ready()}><button type="button" class="btn btn-ghost panel-revert" disabled={busy()} onClick={revert}>{t("noteRevert")}</button></Show>
-              <button type="submit" class="btn btn-primary" disabled={busy()}>{t("noteSave")}</button>
+              <button type="submit" class="btn btn-primary" disabled={busy()} aria-busy={running() === "save" ? "true" : "false"}>{t("noteSave")}</button>
             </div>
           </div>
           <Status id="panel-note-status" value={status()} />
@@ -198,7 +202,7 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
           <p class="panel-description">{t("sidepanelRestHelp")}</p>
           {/* The import replaces the whole note, so it waits until an unsaved draft is saved or undone. */}
           <Show when={dirty()}><p id="panel-rest-draft" class="panel-description">{t("noteImportDraftFirst")}</p></Show>
-          <button type="button" class="btn btn-soft" disabled={busy() || dirty()} aria-describedby={dirty() ? "panel-rest-draft" : undefined} onClick={() => void perform(() => props.notes.importNote({ id: 1 }),
+          <button type="button" class="btn btn-soft" disabled={busy() || dirty()} aria-busy={running() === "import" ? "true" : "false"} aria-describedby={dirty() ? "panel-rest-draft" : undefined} onClick={() => void perform(() => props.notes.importNote({ id: 1 }),
             (error) => error instanceof NoteImportError ? importFailures[error.reason] : "sidepanelNoteSaveFailed", true)}>{t("importButton")}</button>
         </div>
       </details>

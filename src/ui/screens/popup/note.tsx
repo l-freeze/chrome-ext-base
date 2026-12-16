@@ -138,16 +138,18 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
   async function perform(action: "save" | "import", operation: () => Promise<Note>, pending: MessageKey, success: MessageKey, failure: (error: unknown) => MessageKey) {
     if (busy()) return;
     const sent = text();
+    const before = draftBase ?? savedText();
     setBusy(action);
     show(pending, "loading");
     try {
       const note = await operation();
       if (disposed) return;
-      // Text typed meanwhile is now a draft over the note just saved.
-      draftBase = undefined;
+      // Typed meanwhile, the text is now a draft. A save holds what was typed before it, so the draft starts from the note
+      // just saved; an import replaced that note, so the draft keeps the note it was written over and warns before saving.
+      draftBase = action === "import" ? before : undefined;
       reverted = undefined;
       setSavedText(note.text);
-      // Saved as sent, the draft is gone; typed meanwhile, it stays over the note just saved.
+      // Saved as sent, the draft is gone.
       persist(text() === sent ? note.text : text(), note.text);
       if (text() === sent) {
         setText(note.text);

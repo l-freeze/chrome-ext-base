@@ -55,15 +55,17 @@ export function createNoteSections(props: { notes: NoteActions; noteChanges: Not
   async function perform(operation: () => Promise<Note>, failure: (error: unknown) => MessageKey = () => "tabNoteSaveFailed", from: "note" | "import" = "note") {
     if (busy()) return;
     const sent = text();
+    const before = draftBase ?? savedText();
     setBusy(true); setOrigin(from); setStatus(message("statusSaving"));
     try {
       const value = await operation();
       if (disposed) return;
-      // Text typed meanwhile is now a draft over the note just saved.
-      draftBase = undefined;
+      // Typed meanwhile, the text is now a draft. A save holds what was typed before it, so the draft starts from the note
+      // just saved; an import replaced that note, so the draft keeps the note it was written over and warns before saving.
+      draftBase = from === "import" ? before : undefined;
       reverted = undefined;
       setSavedText(value.text);
-      // Saved as sent, the draft is gone; typed meanwhile, it stays over the note just saved.
+      // Saved as sent, the draft is gone.
       persist(text() === sent ? value.text : text(), value.text);
       if (text() === sent) { setText(value.text); setStatus(message("tabNoteSaved")); }
       else show(from === "import" ? warning("noteImportedDraftKept") : message("noteSavedDraftKept"));
@@ -155,7 +157,7 @@ export function createNoteSections(props: { notes: NoteActions; noteChanges: Not
 
     return (
       <section class="card tab-card tab-note-card" aria-labelledby="tab-note-title">
-        <form ref={form} class="card-body" aria-busy={busy() ? "true" : "false"} onSubmit={(event) => {
+        <form ref={form} class="card-body" onSubmit={(event) => {
           event.preventDefault();
           void perform(() => props.notes.saveNote({ text: text() }));
         }}>
@@ -194,7 +196,7 @@ export function createNoteSections(props: { notes: NoteActions; noteChanges: Not
               }><Status value={status()} /></Show>
               {/* Revert appears only with unsaved changes, just before Save. */}
               <Show when={dirty() && ready()}><button type="button" class="btn btn-ghost tab-revert" disabled={busy()} onClick={revert}>{t("noteRevert")}</button></Show>
-              <button type="submit" class="btn btn-primary" disabled={busy()}>{t("noteSave")}</button>
+              <button type="submit" class="btn btn-primary" disabled={busy()} aria-busy={ready() && busy() && origin() === "note" ? "true" : "false"}>{t("noteSave")}</button>
             </div>
           </div>
         </form>
@@ -211,7 +213,7 @@ export function createNoteSections(props: { notes: NoteActions; noteChanges: Not
           <p class="tab-description">{t("tabRestHelp")}</p>
           {/* The import replaces the whole note, so it waits until an unsaved draft is saved or undone. */}
           <Show when={dirty()}><p id="tab-rest-draft" class="tab-description">{t("noteImportDraftFirst")}</p></Show>
-          <button type="button" class="btn btn-soft" disabled={busy() || dirty()} aria-describedby={dirty() ? "tab-rest-draft" : undefined} onClick={() => void perform(() => props.notes.importNote({ id: 1 }),
+          <button type="button" class="btn btn-soft" disabled={busy() || dirty()} aria-busy={busy() && origin() === "import" ? "true" : "false"} aria-describedby={dirty() ? "tab-rest-draft" : undefined} onClick={() => void perform(() => props.notes.importNote({ id: 1 }),
             (error) => error instanceof NoteImportError ? importFailures[error.reason] : "tabNoteSaveFailed", "import")}>{t("importButton")}</button>
           {/* The import replaces the note, so its result also appears here, next to the button that started it. */}
           <Show when={origin() === "import"}><Status value={status()} /></Show>

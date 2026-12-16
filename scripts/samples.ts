@@ -23,6 +23,7 @@ const SAMPLE_PATHS = [
   "src/composition/arrivals.ts",
   "src/composition/welcome.ts",
   "src/content/append-notice.ts",
+  "src/ui/latest.ts",
   "src/ui/screens/popup/note.tsx",
   "src/ui/screens/popup/page.tsx",
   "src/ui/screens/popup/arrivals.tsx",
