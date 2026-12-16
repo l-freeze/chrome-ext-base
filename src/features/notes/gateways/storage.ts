@@ -1,5 +1,5 @@
-import type { AppendHistory, NoteChanges, NoteRepository } from "../ports";
-import type { AppendRecord, Note } from "../note";
+import type { AppendHistory, NoteChanges, NoteDraftRepository, NoteRepository } from "../ports";
+import type { AppendRecord, Note, NoteDraft } from "../note";
 import { noteText } from "../note";
 import { ValidationError } from "../../../lib/validation";
 import type { KeyValueStorage, StorageChanges, StorageContract } from "../../../infrastructure/storage/contracts";
@@ -39,6 +39,25 @@ const historyContract: StorageContract<AppendRecord | null, AppendRecord | null>
 
 export function createAppendHistory(driver: KeyValueStorage): AppendHistory {
   return createTypedStorage(driver, historyContract);
+}
+
+function parseDraft(raw: unknown): NoteDraft | null {
+  if (raw === undefined || raw === null) return null;
+  if (typeof raw !== "object" || Array.isArray(raw) || !("text" in raw) || !("base" in raw)) {
+    throw new ValidationError("A note draft must be { text, base }.");
+  }
+  return { text: noteText(raw.text), base: noteText(raw.base) };
+}
+
+const draftContract: StorageContract<NoteDraft | null, NoteDraft | null> = {
+  key: "quick-note-draft",
+  input: { parse: parseDraft },
+  output: { parse: parseDraft },
+  encode: (input) => input,
+};
+
+export function createNoteDrafts(driver: KeyValueStorage): NoteDraftRepository {
+  return createTypedStorage(driver, draftContract);
 }
 
 export function createNoteChanges(changes: StorageChanges): NoteChanges {

@@ -17,6 +17,14 @@ export function noteText(input: unknown): string {
   return input;
 }
 
+// An unsaved draft and the saved note it was written over. A draft outlives the screen that holds it
+// (a closed popup, a reloaded tab), so it is restored the next time the note opens; the base tells
+// whether the saved note changed meanwhile.
+export interface NoteDraft {
+  text: string;
+  base: string;
+}
+
 // Appending keeps the same invariant as any other way of producing a Note.
 // Why an append could not happen. The UI (or the worker's page notice) words them.
 export type AppendFailure = "no-selection" | "too-long";

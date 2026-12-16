@@ -20,6 +20,9 @@
   .panel-footer { color: var(--ui-muted); font-size: 11px; line-height: 1.8; }
   .panel-footer p + p { margin-top: 4px; }
   .panel-shell [data-error="true"] { color: var(--color-error); }
+  /* A warning keeps the text colour and gains a warning-coloured mark, so it stands apart from a neutral status. */
+  .panel-shell [data-warning="true"] { font-weight: 600; }
+  .panel-shell [data-warning="true"]::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-end: 6px; border-radius: 50%; background: var(--color-warning); vertical-align: 0.05em; }
   @media (max-width: 300px) {
     .panel-shell { padding: 14px 10px; }
     .panel-shell .card-body { padding: 12px; }
@@ -36,7 +39,10 @@
   .panel-result h3 { font-size: 14px; font-weight: 650; line-height: 1.6; }
   .panel-result-url { margin-top: 6px; font-size: 11px; color: var(--ui-muted); }
   .panel-result blockquote { margin-top: 14px; border-left: 2px solid var(--color-primary); padding-left: 12px; font-size: 13px; line-height: 1.9; white-space: pre-wrap; max-height: 40dvh; overflow: auto; }
-  .panel-note-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  /* The hint shrinks and wraps beside the buttons, so Revert appearing keeps one row at usual widths;
+     only a very narrow panel moves the buttons under the hint. */
+  .panel-note-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  #panel-note-help { flex: 1 1 8em; min-width: 0; overflow-wrap: normal; word-break: auto-phrase; }
   /* The note is a ruled sheet on the panel ground, the same sheet as the popup's (kept separate: the entries share no screen CSS).
      The height is whole lines and each rule sits just under the glyphs of its line ((1lh + 1em) / 2 is the bottom of the em box
      centred in the line, and the gap below it grows with the font), so a new font, font size, or line height keeps it aligned. */
@@ -73,7 +79,11 @@
     --grip-stroke: linear-gradient(135deg, transparent 0 40%, var(--ui-muted) 40% 60%, transparent 60%);
     background: var(--grip-stroke) 2px 2px / 6px 6px no-repeat, var(--grip-stroke) 6px 6px / 6px 6px no-repeat;
   }
-  .panel-note-actions .btn { min-width: 104px; margin-left: auto; }
+  .panel-note-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-left: auto; }
+  .panel-note-buttons .btn-primary { min-width: 104px; }
+  /* A quiet edge marks Revert as a button, distinct from the hint beside it, and keeps it secondary to Save. */
+  .panel-revert { font-weight: 500; }
+  .panel-revert:not(:disabled) { color: var(--color-base-content); border-color: var(--color-base-300); }
   .panel-rest { background: var(--ui-coffee); color: var(--ui-coffee-content); border: 1px solid var(--color-base-300); }
   .panel-rest summary { padding: 14px 16px; cursor: pointer; font-size: 13px; font-weight: 650; }
   .panel-rest .card-body { padding-top: 0; }
@@ -81,8 +91,10 @@
   .panel-arrivals-list { display: grid; gap: 4px; padding-left: 18px; list-style: disc; font-size: 13px; line-height: 1.7; }
   .panel-arrivals-time { font-size: 11px; opacity: .75; }
   @media (max-width: 300px) {
-    .panel-note-actions { align-items: stretch; }
-    .panel-note-actions .btn { width: 100%; }
+    .panel-note-actions { flex-direction: column; }
+    .panel-note-actions, .panel-note-buttons { align-items: stretch; }
+    .panel-note-buttons { width: 100%; }
+    .panel-note-buttons .btn { width: 100%; }
   }
 }
 /* @sample-end */
