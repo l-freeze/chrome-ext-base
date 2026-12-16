@@ -6,9 +6,10 @@ import type { KeepDraft, KeepDraftInput, LoadDraft, LoadDraftInput } from "../us
 const keepInput: Validator<KeepDraftInput> = {
   parse(raw) {
     if (typeof raw !== "object" || raw === null || Array.isArray(raw) || !("text" in raw) || !("base" in raw)) {
-      throw new ValidationError("Expected { text, base } for the draft to keep.");
+      throw new ValidationError("Expected { text, base, previous? } for the draft to keep.");
     }
-    return { text: noteText(raw.text), base: noteText(raw.base) };
+    const previous = "previous" in raw ? raw.previous : null;
+    return { text: noteText(raw.text), base: noteText(raw.base), previous: previous === null || previous === undefined ? null : noteText(previous) };
   },
 };
 

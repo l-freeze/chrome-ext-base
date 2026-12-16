@@ -136,6 +136,48 @@ describe.each<Variant>(["popup", "sidepanel", "tab"])("%s", (variant) => {
     expect(await drafted(loaded.worker)).toEqual({ text: "一つ目の画面の下書き", base: "" });
   });
 
+  it("保存済みのメモに書き足した下書きは、変わっていなければ注意なしで戻る", async () => {
+    extension = await launchExtension({ variant });
+    const loaded = extension;
+    await loaded.worker.evaluate(() => chrome.storage.local.set({ "quick-note": "保存済みのメモ" }));
+    const screen = await loaded.open(screenPath(loaded));
+    const editor = screen.locator("textarea");
+    await expect.poll(() => editor.inputValue()).toBe("保存済みのメモ");
+    await editor.press("End");
+    await editor.pressSequentially("に追記");
+    await expect.poll(() => drafted(loaded.worker)).toEqual({ text: "保存済みのメモに追記", base: "保存済みのメモ" });
+    await screen.reload();
+    await expect.poll(() => screen.locator("textarea").inputValue()).toBe("保存済みのメモに追記");
+    await screen.getByText("保存していない下書きを戻しました。", { exact: true }).waitFor();
+
+    // A note saved elsewhere that matches the draft leaves nothing to keep.
+    await loaded.worker.evaluate(() => chrome.storage.local.set({ "quick-note": "保存済みのメモに追記" }));
+    await expect.poll(() => drafted(loaded.worker)).toBeNull();
+  });
+
+  it("ほかの画面での保存は、あとから入力した画面の下書きを消さない", async () => {
+    extension = await launchExtension({ variant });
+    const loaded = extension;
+    const first = await loaded.open(screenPath(loaded));
+    await expect.poll(() => first.locator("textarea").isEnabled()).toBe(true);
+    const second = await loaded.open(screenPath(loaded));
+    await expect.poll(() => second.locator("textarea").isEnabled()).toBe(true);
+    // Saving an unchanged note from the second screen leaves the first screen's draft.
+    await first.locator("textarea").fill("一つ目の下書き");
+    await expect.poll(() => drafted(loaded.worker)).toEqual({ text: "一つ目の下書き", base: "" });
+    await second.locator("textarea").press("Control+Enter");
+    await expect.poll(() => stored(loaded.worker)).toBe("");
+    await first.waitForTimeout(300);
+    expect(await drafted(loaded.worker)).toEqual({ text: "一つ目の下書き", base: "" });
+    // The second screen types last; saving the first screen's text keeps the second screen's draft.
+    await second.locator("textarea").fill("二つ目の下書き");
+    await expect.poll(() => drafted(loaded.worker)).toEqual({ text: "二つ目の下書き", base: "" });
+    await first.locator("textarea").press("Control+Enter");
+    await expect.poll(() => stored(loaded.worker)).toBe("一つ目の下書き");
+    await first.waitForTimeout(300);
+    expect(await drafted(loaded.worker)).toEqual({ text: "二つ目の下書き", base: "" });
+  });
+
   it("文字数の上限に達すると、それ以上入らない理由を表示する", async () => {
     const { screen, editor } = await open();
     await editor.fill("あ".repeat(2000));

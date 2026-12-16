@@ -51,6 +51,12 @@ it("未保存の下書きは保存済みのメモと一緒に残し、保存済�
   expect(await app.loadDraft(undefined)).toEqual({ text: "書きかけ", base: "" });
   await app.keepDraft({ text: "書きかけ", base: "書きかけ" });
   expect(await app.loadDraft(undefined)).toBeNull();
+  // Removing leaves a draft another screen wrote; this screen's own last draft is removed.
+  await app.keepDraft({ text: "別の画面の下書き", base: "" });
+  await app.keepDraft({ text: "保存済み", base: "保存済み", previous: "この画面の下書き" });
+  expect(await app.loadDraft(undefined)).toEqual({ text: "別の画面の下書き", base: "" });
+  await app.keepDraft({ text: "保存済み", base: "保存済み", previous: "別の画面の下書き" });
+  expect(await app.loadDraft(undefined)).toBeNull();
   await expect(app.keepDraft({ text: "x".repeat(MAX_NOTE_LENGTH + 1), base: "" })).rejects.toBeInstanceOf(ValidationError);
 });
 

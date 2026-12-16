@@ -28,6 +28,8 @@ export interface NoteRepository {
 export interface NoteDraftRepository {
   save(input: NoteDraft | null): Promise<void>;
   load(): Promise<NoteDraft | null>;
+  // Reads and replaces the draft under its key's lock.
+  update(change: (current: NoteDraft | null) => NoteDraft | null): Promise<unknown>;
 }
 
 export interface FetchNoteInput { id: number }

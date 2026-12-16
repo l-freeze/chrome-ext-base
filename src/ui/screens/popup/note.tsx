@@ -43,15 +43,22 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
   // Its base stays the saved note it was written over until it is saved or reverted, so a later change to the
   // saved note is reported on every open, not only the first.
   // Only this screen's own edits and saves write it: a note saved elsewhere never removes another screen's draft.
-  let draftBase = "";
+  let draftBase: string | undefined;
   // The draft a revert last replaced, kept until a save, so undoing back to it (even after a redo or more typing)
   // brings back its base along with its text.
   let reverted: NoteDraft | undefined;
   let interacted = false;
-  const keepDraft = createLatestWriter((draft: NoteDraft) => props.notes.keepDraft(draft));
+  // The draft text this screen stored last, so removing a draft never takes one another screen wrote since.
+  let stored: string | null = null;
+  const keepDraft = createLatestWriter(async (draft: NoteDraft) => {
+    await props.notes.keepDraft({ ...draft, previous: stored });
+    stored = draft.text === draft.base ? null : draft.text;
+  });
+  // The base is the saved note when the unsaved changes began; it stays until they are saved or reverted.
   const persist = (value: string, saved = savedText()) => {
-    if (value === saved) draftBase = saved;
-    keepDraft({ text: value, base: draftBase });
+    if (value === saved) draftBase = undefined;
+    else draftBase ??= saved;
+    keepDraft({ text: value, base: draftBase ?? saved });
   };
 
   onSettled(() => {
@@ -72,13 +79,15 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
           return;
         }
         if (!changed || busy() || note.text === savedText()) return;
-        if (dirty()) {
+        // A note saved elsewhere that matches the unsaved text leaves nothing unsaved.
+        if (dirty() && note.text !== text()) {
           setSavedText(note.text);
           show("noteRemoteDraftKept", "dirty");
           return;
         }
         reverted = undefined;
         accept(note);
+        persist(note.text, note.text);
         show("noteRemoteApplied", "success");
       }, () => {
         show(busy() === "init" ? "popupLoadFailed" : "noteStoredReadFailed", "error");
@@ -95,10 +104,13 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
     setSavedText(note.text);
     if (draft && draft.text !== note.text) {
       draftBase = draft.base;
+      // The restored draft is this screen's now: reverting or saving it removes it.
+      stored = draft.text;
       setText(draft.text);
       show(draft.base === note.text ? "noteDraftRestored" : "noteDraftRestoredChanged", "dirty");
     } else {
       setText(note.text);
+      if (draft) persist(note.text, note.text);
       show("popupReady");
     }
     setBusy(undefined);
@@ -113,7 +125,7 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
   // Puts the saved note back through the editing command, so Ctrl/⌘+Z brings the draft back.
   function revert() {
     const saved = savedText();
-    const draft = { text: editor.value, base: draftBase };
+    const draft = { text: editor.value, base: draftBase ?? savedText() };
     editor.focus({ preventScroll: true });
     editor.select();
     const done = saved === "" ? document.execCommand("delete") : document.execCommand("insertText", false, saved);
@@ -132,7 +144,7 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
       const note = await operation();
       if (disposed) return;
       // Text typed meanwhile is now a draft over the note just saved.
-      draftBase = note.text;
+      draftBase = undefined;
       reverted = undefined;
       setSavedText(note.text);
       // Saved as sent, the draft is gone; typed meanwhile, it stays over the note just saved.
