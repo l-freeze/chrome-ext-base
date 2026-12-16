@@ -77,6 +77,11 @@ describe.each<Variant>(["popup", "sidepanel", "tab"])("%s", (variant) => {
     await expect.poll(() => drafted(extension.worker)).toBeNull();
     await again.keyboard.press("Control+z");
     await expect.poll(() => again.locator("textarea").inputValue()).toBe("書きかけの下書き");
+    // Undone, the draft keeps the note it was written over, so the warning comes back and stays after a reload.
+    await expect.poll(() => drafted(extension.worker)).toEqual({ text: "書きかけの下書き", base: "" });
+    await again.getByText("保存済みのメモはその後に変わっているので", { exact: false }).waitFor();
+    await again.reload();
+    await again.getByText("保存済みのメモはその後に変わっているので", { exact: false }).waitFor();
 
     // Once saved, the draft is gone.
     await again.locator("textarea").press("Control+Enter");

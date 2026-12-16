@@ -29,6 +29,9 @@
   .tab-shell .empty-state p { color: var(--ui-muted); font-size: 12px; line-height: 1.8; overflow-wrap: anywhere; }
   .tab-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; padding-top: 16px; border-top: 1px solid var(--color-base-300); color: var(--ui-muted); font-size: 12px; line-height: 1.8; }
   .tab-shell [data-error="true"] { color: var(--color-error); }
+  /* A warning keeps the text colour and gains a warning-coloured mark, so it stands apart from a neutral status. */
+  .tab-shell [data-warning="true"] { font-weight: 600; }
+  .tab-shell [data-warning="true"]::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-end: 6px; border-radius: 50%; background: var(--color-warning); vertical-align: 0.05em; }
   /* A narrow window stacks the columns: the note first, then the supporting sections. */
   /* Stacked, the content keeps the same readable measure (about 620px) instead of running the full window width. */
   @media (max-width: 900px) {
@@ -95,7 +98,8 @@
   .tab-editor:disabled { color: var(--ui-muted); background-color: var(--ui-paper); border-color: var(--color-base-300); }
   .tab-note-actions .btn-primary { min-width: 120px; }
   /* A quiet edge marks Revert as a button, distinct from the status beside it, and keeps it secondary to Save. */
-  .tab-revert { font-weight: 500; color: var(--color-base-content); border-color: var(--color-base-300); }
+  .tab-revert { font-weight: 500; }
+  .tab-revert:not(:disabled) { color: var(--color-base-content); border-color: var(--color-base-300); }
   .tab-rest { background: var(--ui-coffee); color: var(--ui-coffee-content); border: 1px solid var(--color-base-300); }
   .tab-rest summary { padding: 14px 20px; cursor: pointer; font-size: 13px; font-weight: 650; }
   .tab-rest .card-body { padding-top: 0; }

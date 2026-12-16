@@ -43,6 +43,8 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
   // Its base stays the saved note it was written over until it is saved or reverted, so a later change to the
   // saved note is reported on every open, not only the first.
   let draftBase = "";
+  // The draft a revert replaced, so undoing the revert brings back its base along with its text.
+  let reverted: NoteDraft | undefined;
   let interacted = false;
   const keepDraft = createLatestWriter((draft: NoteDraft) => props.notes.keepDraft(draft));
   createEffect(() => busy() === "init" ? undefined : { text: text(), saved: savedText() }, (state) => {
@@ -74,6 +76,7 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
           show("noteRemoteDraftKept", "dirty");
           return;
         }
+        reverted = undefined;
         accept(note);
         show("noteRemoteApplied", "success");
       }, () => {
@@ -109,10 +112,12 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
   // Puts the saved note back through the editing command, so Ctrl/⌘+Z brings the draft back.
   function revert() {
     const saved = savedText();
+    const draft = { text: editor.value, base: draftBase };
     editor.focus({ preventScroll: true });
     editor.select();
     const done = saved === "" ? document.execCommand("delete") : document.execCommand("insertText", false, saved);
     if (!done || editor.value !== saved) setText(saved);
+    reverted = draft;
     show("noteReverted");
   }
 
@@ -127,6 +132,7 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
       if (disposed) return;
       // Text typed meanwhile is now a draft over the note just saved.
       draftBase = note.text;
+      reverted = undefined;
       setSavedText(note.text);
       if (text() === sent) {
         setText(note.text);
@@ -168,8 +174,13 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
             onInput={(event) => {
               // A setter's value reads back only after the next flush, so compare the typed text itself.
               const value = event.currentTarget.value;
+              const undone = event.inputType === "historyUndo" && reverted?.text === value ? reverted : undefined;
+              reverted = undefined;
+              if (undone) draftBase = undone.base;
               setText(value);
-              showTyped(value);
+              // Undoing a revert brings back the warning that saving would overwrite a newer note.
+              if (undone && undone.base !== savedText() && !busy() && value.length < MAX_NOTE_LENGTH) show("noteDraftRestoredChanged", "dirty");
+              else showTyped(value);
             }}
             onKeyDown={(event) => {
               if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && !event.isComposing) {

@@ -20,6 +20,9 @@
   .panel-footer { color: var(--ui-muted); font-size: 11px; line-height: 1.8; }
   .panel-footer p + p { margin-top: 4px; }
   .panel-shell [data-error="true"] { color: var(--color-error); }
+  /* A warning keeps the text colour and gains a warning-coloured mark, so it stands apart from a neutral status. */
+  .panel-shell [data-warning="true"] { font-weight: 600; }
+  .panel-shell [data-warning="true"]::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-end: 6px; border-radius: 50%; background: var(--color-warning); vertical-align: 0.05em; }
   @media (max-width: 300px) {
     .panel-shell { padding: 14px 10px; }
     .panel-shell .card-body { padding: 12px; }
@@ -79,7 +82,8 @@
   .panel-note-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-left: auto; }
   .panel-note-buttons .btn-primary { min-width: 104px; }
   /* A quiet edge marks Revert as a button, distinct from the hint beside it, and keeps it secondary to Save. */
-  .panel-revert { font-weight: 500; color: var(--color-base-content); border-color: var(--color-base-300); }
+  .panel-revert { font-weight: 500; }
+  .panel-revert:not(:disabled) { color: var(--color-base-content); border-color: var(--color-base-300); }
   .panel-rest { background: var(--ui-coffee); color: var(--ui-coffee-content); border: 1px solid var(--color-base-300); }
   .panel-rest summary { padding: 14px 16px; cursor: pointer; font-size: 13px; font-weight: 650; }
   .panel-rest .card-body { padding-top: 0; }

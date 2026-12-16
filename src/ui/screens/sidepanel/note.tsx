@@ -8,7 +8,7 @@ import { connectLive } from "../../live";
 import { createLatestWriter } from "../../latest";
 import { useI18n } from "../../i18n";
 import type { MessageKey } from "../../i18n";
-import { message, Status } from "./status";
+import { message, Status, warning } from "./status";
 
 const importFailures: Record<ImportFailure, MessageKey> = {
   network: "importFailedNetwork", timeout: "importFailedTimeout", server: "importFailedServer", response: "importFailedResponse",
@@ -36,6 +36,8 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
   // Its base stays the saved note it was written over until it is saved or reverted, so a later change to the
   // saved note is reported on every open, not only the first.
   let draftBase = "";
+  // The draft a revert replaced, so undoing the revert brings back its base along with its text.
+  let reverted: NoteDraft | undefined;
   let interacted = false;
   const keepDraft = createLatestWriter((draft: NoteDraft) => props.notes.keepDraft(draft));
   createEffect(() => ready() ? { text: text(), saved: savedText() } : undefined, (state) => {
@@ -64,9 +66,10 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
         if (!changed || busy() || value.text === savedText()) return;
         if (dirty()) {
           setSavedText(value.text);
-          setStatus(message("noteRemoteDraftKept"));
+          setStatus(warning("noteRemoteDraftKept"));
           return;
         }
+        reverted = undefined;
         setText(value.text); setSavedText(value.text); setStatus(message("noteRemoteApplied"));
       }, () => {
         setStatus(message(ready() ? "noteStoredReadFailed" : "sidepanelNoteLoadFailed", true));
@@ -84,7 +87,7 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
     if (draft && draft.text !== value.text) {
       draftBase = draft.base;
       setText(draft.text);
-      setStatus(message(draft.base === value.text ? "noteDraftRestored" : "noteDraftRestoredChanged"));
+      setStatus(draft.base === value.text ? message("noteDraftRestored") : warning("noteDraftRestoredChanged"));
     } else {
       setText(value.text);
       setStatus(message("sidepanelNoteReady"));
@@ -104,10 +107,12 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
   // Puts the saved note back through the editing command, so Ctrl/⌘+Z brings the draft back.
   function revert() {
     const saved = savedText();
+    const draft = { text: editor.value, base: draftBase };
     editor.focus({ preventScroll: true });
     editor.select();
     const done = saved === "" ? document.execCommand("delete") : document.execCommand("insertText", false, saved);
     if (!done || editor.value !== saved) setText(saved);
+    reverted = draft;
     setStatus(message("noteReverted"));
   }
 
@@ -121,9 +126,10 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
       if (disposed) return;
       // Text typed meanwhile is now a draft over the note just saved.
       draftBase = value.text;
+      reverted = undefined;
       setSavedText(value.text);
       if (text() === sent) { setText(value.text); setStatus(message("sidepanelNoteSaved")); }
-      else setStatus(message(importing ? "noteImportedDraftKept" : "noteSavedDraftKept"));
+      else setStatus(importing ? warning("noteImportedDraftKept") : message("noteSavedDraftKept"));
     } catch (error) { if (!disposed) setStatus(message(failure(error), true)); }
     finally { if (!disposed) setBusy(false); }
   }
@@ -147,9 +153,14 @@ export function NoteSection(props: { notes: NoteActions; noteChanges: NoteChange
             onInput={(event) => {
               // A setter's value reads back only after the next flush, so compare the typed text itself.
               const value = event.currentTarget.value;
+              const undone = event.inputType === "historyUndo" && reverted?.text === value ? reverted : undefined;
+              reverted = undefined;
+              if (undone) draftBase = undone.base;
               setText(value);
               // While saving or importing, the progress stays shown; its result reports what typing meanwhile left unsaved.
-              if (!busy() || value.length >= MAX_NOTE_LENGTH) setStatus(typed(value));
+              if (busy() && value.length < MAX_NOTE_LENGTH) return;
+              // Undoing a revert brings back the warning that saving would overwrite a newer note.
+              setStatus(undone && undone.base !== savedText() && value.length < MAX_NOTE_LENGTH ? warning("noteDraftRestoredChanged") : typed(value));
             }}
             onKeyDown={(event) => {
               if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && !event.isComposing) { event.preventDefault(); if (!busy()) form.requestSubmit(); }
