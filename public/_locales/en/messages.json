@@ -243,6 +243,26 @@
   "noteRemoteDraftKept": {
     "message": "The note was updated elsewhere. Your draft is kept; saving will overwrite it."
   },
+  "noteDraftRestored": {
+    "message": "Restored your unsaved draft."
+  },
+  "noteDraftRestoredChanged": {
+    "message": "Restored your unsaved draft. The saved note has changed since then; saving will overwrite it."
+  },
+  "noteImportDraftFirst": {
+    "message": "Save or undo your unsaved changes first. The sample replaces the whole note."
+  },
+  "noteImportedDraftKept": {
+    "message": "Saved the sample. What you typed meanwhile is kept as an unsaved change; saving will overwrite the sample."
+  },
+  "noteLimitReached": {
+    "message": "A note can hold up to $MAX$ characters. Anything beyond that isn't added.",
+    "placeholders": {
+      "max": {
+        "content": "$1"
+      }
+    }
+  },
   "noteRemoteApplied": {
     "message": "Applied the note updated elsewhere."
   },
@@ -594,7 +614,7 @@
     "message": "Loading note…"
   },
   "sidepanelNoteReady": {
-    "message": "Saved in this browser."
+    "message": "Notes are stored in this browser."
   },
   "sidepanelNoteSaved": {
     "message": "Saved."
@@ -675,7 +695,7 @@
     "message": "Loading note…"
   },
   "tabNoteReady": {
-    "message": "Saves to this browser."
+    "message": "Notes are stored in this browser."
   },
   "tabNoteSaved": {
     "message": "Saved."
@@ -697,9 +717,6 @@
   },
   "tabRestHelp": {
     "message": "Fetches coffee info from SampleAPIs and replaces the current note."
-  },
-  "tabRestDraftFirst": {
-    "message": "Save or undo your unsaved changes first. The sample replaces the whole note."
   },
   "tabSettingsChanged": {
     "message": "Applied settings changes without reloading."

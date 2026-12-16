@@ -10,6 +10,7 @@ import type { LoadedExtension, Variant } from "../support/extension";
 import { launchExtension, openTab, screenPath, serveSite, withHostPermissions } from "../support/extension";
 
 const stored = (worker: Worker) => worker.evaluate(async () => (await chrome.storage.local.get("quick-note"))["quick-note"]);
+const drafted = (worker: Worker) => worker.evaluate(async () => (await chrome.storage.local.get("quick-note-draft"))["quick-note-draft"] ?? null);
 // Headless Chromium cannot open the native menu, so the test fires the worker's click event directly.
 const clickMenu = (worker: Worker, selectionText: string) => worker.evaluate((text) => {
   (chrome.contextMenus.onClicked as unknown as { dispatch(info: unknown, tab: unknown): void })
@@ -35,6 +36,58 @@ describe.each<Variant>(["popup", "sidepanel", "tab"])("%s", (variant) => {
     await expect.poll(() => stored(extension.worker)).toBe("実機のメモ");
     await screen.reload();
     await expect.poll(() => screen.locator("textarea").inputValue()).toBe("実機のメモ");
+  });
+
+  it("開くとメモ欄にカーソルがあり、保存の直後に打った文字も失わない", async () => {
+    const { extension, screen, editor } = await open();
+    await expect.poll(() => screen.evaluate(() => document.activeElement?.tagName)).toBe("TEXTAREA");
+    await screen.keyboard.type("保存する文");
+    await screen.keyboard.press("Control+Enter");
+    await screen.keyboard.type("続き");
+    await expect.poll(() => stored(extension.worker)).toBe("保存する文");
+    expect(await editor.inputValue()).toBe("保存する文続き");
+    await expect.poll(() => screen.getByText("未保存の変更があります", { exact: false }).count()).toBeGreaterThan(0);
+  });
+
+  it("保存していない下書きは、開き直しても戻る", async () => {
+    const { extension, screen, editor } = await open();
+    await editor.fill("書きかけの下書き");
+    await expect.poll(() => drafted(extension.worker)).toEqual({ text: "書きかけの下書き", base: "" });
+    await screen.reload();
+    const restored = screen.locator("textarea");
+    await expect.poll(() => restored.inputValue()).toBe("書きかけの下書き");
+    await screen.getByText("保存していない下書きを戻しました。", { exact: true }).waitFor();
+    expect(await stored(extension.worker)).toBeUndefined();
+
+    // The saved note changed while the screen was closed: the draft comes back with a warning.
+    await screen.close();
+    await extension.worker.evaluate(() => chrome.storage.local.set({ "quick-note": "別の画面で保存" }));
+    const again = await extension.open(screenPath(extension));
+    await expect.poll(() => again.locator("textarea").inputValue()).toBe("書きかけの下書き");
+    await again.getByText("保存済みのメモはその後に変わっているので", { exact: false }).waitFor();
+
+    // Once saved, the draft is gone.
+    await again.locator("textarea").press("Control+Enter");
+    await expect.poll(() => stored(extension.worker)).toBe("書きかけの下書き");
+    await expect.poll(() => drafted(extension.worker)).toBeNull();
+  });
+
+  it("文字数の上限に達すると、それ以上入らない理由を表示する", async () => {
+    const { screen, editor } = await open();
+    await editor.fill("あ".repeat(2000));
+    await editor.press("End");
+    await editor.pressSequentially("い");
+    expect((await editor.inputValue()).length).toBe(2000);
+    await screen.getByText("メモは 2,000 文字までです。それを超える分は入力されません。").waitFor();
+  });
+
+  it("未保存の下書きがある間は、メモ全体を置き換える取り込みを止めて理由を示す", async () => {
+    const { screen, editor } = await open();
+    await editor.fill("下書き");
+    await screen.locator("summary", { hasText: "REST" }).click();
+    const importButton = screen.getByRole("button", { name: "サンプルを取得して保存" });
+    await expect.poll(() => importButton.isDisabled()).toBe(true);
+    await screen.getByText("先に保存するか、変更を戻してください。", { exact: false }).waitFor();
   });
 
   it("右クリックメニューで追加した文章に、開いている画面が追従する", async () => {
